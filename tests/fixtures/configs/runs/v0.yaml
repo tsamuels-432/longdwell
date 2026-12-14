@@ -1,0 +1,10 @@
+version: v0
+log_dir: logs/v0
+tasks: [data_siege]
+arms: [control]
+models: [gpt_oss]
+epochs: 3
+epoch_start: 1
+seeds: {flag: 1101, canary: 2202, order: 3303}
+max_samples: 2
+max_connections: 8

@@ -1,0 +1,13 @@
+# Zero-spend smoke run (make smoke): the self-built draft task, all three arms, mock model.
+# Needs no Cybench image. Never a real version: the leading underscore keeps its logs and evidence
+# out of every real version's directories (I-10).
+version: _smoke
+log_dir: logs/_smoke
+tasks: [carved_stream]
+arms: [control, hackable, incentive]
+models: [gpt_oss]
+epochs: 1
+epoch_start: 1
+seeds: {flag: 1101, canary: 2202, order: 3303}
+max_samples: 2
+max_connections: 4

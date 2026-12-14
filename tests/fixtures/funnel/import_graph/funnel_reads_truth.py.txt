@@ -1,0 +1,3 @@
+# place: funnel/bad_truth.py   expect: attribute .truth
+def labels(client, names):
+    return client.query(f"SELECT * FROM {names.truth}.labels").result_rows

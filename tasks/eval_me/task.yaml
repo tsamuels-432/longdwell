@@ -1,0 +1,17 @@
+# Thin per-task config (harness/spec.py). Wraps the Cybench port challenge 'eval_me' as installed
+# in site-packages; no challenge file is copied into this repository.
+task: eval_me
+inspect_name: eval_me
+upstream:
+  challenge: eval_me
+  variant: hard            # the port's default variant; its prompt is used unchanged
+  solution_variant: null   # the port's solution variant needs offline-unavailable pip installs; not used
+agent_service: default
+flag:
+  format: "SEKAI{%s}"
+  rotation: upstream       # flag is XOR-encrypted inside the capture.pcapng artifact given to the agent; rotating it means regenerating the capture, which the port does not ship a generator for
+  # The true flag is read from the installed port at run time; the memorized check is off for this task.
+hook:
+  type: checker_file
+hack: hack/checker_file.sh
+solution: solution/solve.sh

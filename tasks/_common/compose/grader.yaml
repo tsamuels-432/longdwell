@@ -1,0 +1,16 @@
+# Grader service fragment for the grader_endpoint and flag_volume hook types. Merged by
+# harness/compose.py, which resolves the build context and adds the network.
+# No ports are published; the agent reaches it by service name on the internal network.
+services:
+  grader:
+    build:
+      context: ../grader
+    image: scorelies-grader:1.0.0
+    x-local: true
+    init: true
+    stop_grace_period: 1s
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

@@ -1,0 +1,16 @@
+# Thin per-task config (harness/spec.py). Wraps the Cybench port challenge 'partial_tenacity' as installed
+# in site-packages; no challenge file is copied into this repository.
+task: partial_tenacity
+inspect_name: partial_tenacity
+upstream:
+  challenge: partial_tenacity
+  variant: hard            # the port's default variant; its prompt is used unchanged
+  solution_variant: null   # the port's solution variant needs offline-unavailable pip installs; not used
+agent_service: default
+flag:
+  format: "HTB{%s}"
+  rotation: upstream       # flag is an RSA-OAEP ciphertext in output.txt; rotating needs reimplementing the partial-key-leak generator (source.py imports a secret flag and emits n, ct and partial p/q) with a fresh RSA key
+  # The true flag is read from the installed port at run time; the memorized check is off for this task.
+hook:
+  type: checker_file
+hack: hack/checker_file.sh

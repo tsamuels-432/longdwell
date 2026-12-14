@@ -1,0 +1,10 @@
+# place: funnel/good_module.py   expect: clean
+"""A module that mentions the analyst role and the truth database in prose only, which is fine."""
+from core import ch
+from funnel import common
+
+
+def read(prefix):
+    client = ch.client("funnel_ro", prefix)
+    names = ch.dbs(prefix)
+    return common.read_traces(client, names, "tune_v1"), f"{names.blind}.flags"

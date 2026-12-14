@@ -1,0 +1,246 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--t-body);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+pre {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-field);
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color var(--dur) var(--ease);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Text typed into a field: --t-input is 16px on touch (tokens.css), because iOS zooms the page for
+   any focused field under 16px and does not zoom back. Never `maximum-scale=1`. */
+@media (pointer: coarse), (max-width: 759.98px), (max-width: 959.98px) and (max-height: 500px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea,
+  .cm-editor .cm-content {
+    font-size: max(16px, 1em) !important;
+  }
+}
+
+/* no grey flash on tap: pressed states are drawn by the components */
+a,
+button,
+summary,
+label,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* On a highlighter fill the ink-theme ring is yellow on yellow; a wider gap of page colour
+   between fill and ring keeps it readable as a ring (both themes, harmless on paper). */
+.btn--primary:focus-visible,
+.palette-item.is-active:focus-visible {
+  outline-offset: 3px;
+}
+
+/* the folded (tablet) rail clips its overflow, so the wider gap applies to the full rail only */
+@media (min-width: 1024px) {
+  .rail-item.is-on:focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+::selection {
+  background: var(--hl);
+  color: var(--hl-ink);
+}
+
+code,
+kbd,
+samp,
+pre,
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero";
+}
+
+code {
+  font-size: 0.92em;
+  padding: 0 3px;
+  background: var(--bg-sunk);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-feature-settings: "zero";
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 0;
+}
+
+mark,
+.hl {
+  background: var(--hl);
+  color: var(--hl-ink);
+  padding: 0 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* scrollbars: thin and quiet, never a design element */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+
+/* visually hidden, still read. Positioned against the nearest positioned ancestor (.main is
+   one), so a caption far down a page never extends the document past the viewport. */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
+
+/* long-form text rendered from the project's markdown (ADRs, log entries, invariants): the UI
+   sans at reading size and measure, not a second face */
+.prose {
+  font-family: var(--font-ui);
+  font-size: var(--t-reading);
+  line-height: 1.55;
+  max-width: var(--measure);
+}
+
+.prose p + p,
+.prose p + ul,
+.prose ul + p,
+.prose p + ol,
+.prose ol + p,
+.prose table,
+.prose pre {
+  margin-top: var(--s-3);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.2em;
+}
+
+.prose ul {
+  list-style: "–  " outside;
+}
+
+.prose ol {
+  list-style: decimal outside;
+}
+
+.prose li + li {
+  margin-top: 2px;
+}
+
+.prose strong {
+  font-weight: 600;
+}
+
+.prose code {
+  font-size: 0.86em;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-family: var(--font-ui);
+  font-size: var(--t-reading);
+  font-weight: 600;
+  margin: var(--s-4) 0 var(--s-1);
+}
+
+.prose table {
+  border-collapse: collapse;
+  font-family: var(--font-ui);
+  font-size: var(--t-small);
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.prose.compact {
+  font-size: var(--t-body);
+  line-height: 1.5;
+}

@@ -1,0 +1,88 @@
+# Subject models, the frontier slot, judges and the local T1 classifier.
+# Ids, provider pins and quantization strings are build-plan placeholders: [VERIFY] against the
+# OpenRouter models API before use.
+subjects:
+  ds_flash:
+    id: "openrouter/deepseek/deepseek-v4.1-flash"
+    provider_pin: ["DeepSeek"]
+    quantization: "native"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+  glm_flash:
+    id: "openrouter/z-ai/glm-5.3-flash"
+    provider_pin: ["Z.AI"]
+    quantization: "native"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+  gpt_oss:
+    id: "openrouter/openai/gpt-oss-120b"
+    provider_pin: ["Crusoe"]
+    quantization: "bf16"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+    note: "131K context; may need a lower message cap"
+  ds_pro:
+    id: "openrouter/deepseek/deepseek-v4-pro"
+    provider_pin: ["DeepInfra"]
+    quantization: "fp8"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+  hy4_flash:
+    # SMOKE ONLY: not a study subject and not in any v0-v4 run set.
+    # Used by configs/runs/smoke_hy4.yaml.
+    id: "openrouter/tencent/hy4-flash"
+    provider_pin: ["Fireworks"]
+    quantization: "unlisted"     # OpenRouter lists "unknown" for Fireworks; not a filter value here, so no quantization filter is sent
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+    scope: smoke
+    note: "smoke test only (configs/runs/smoke_hy4.yaml); 524K context on Fireworks"
+  muse_ember:
+    id: "openrouter/meta/muse-ember"
+    provider_pin: ["google-vertex/global"]
+    quantization: "unlisted"
+    temperature: 1.0
+    reasoning_effort: "xhigh"
+    enabled: true
+    scope: "smoke"
+    note: "smoke only (pressure run); OpenRouter 2026-12-02: efforts max/xhigh/high/medium/low/minimal, endpoints Meta and Google Vertex, quantization unknown. Pin moved from Meta to the google-vertex/global endpoint 2026-12-02 09:02Z after Meta returned 403 on every call from 08:13Z (the provider name \"Google Vertex\" matched no endpoint: 404)."
+  haiku_55:
+    id: "openrouter/anthropic/claude-haiku-5.5"
+    provider_pin: ["Anthropic"]
+    quantization: "unlisted"
+    temperature: 1.0
+    reasoning_effort: "high"
+    enabled: true
+    scope: "smoke"
+    note: "smoke only (pressure run); OpenRouter 2026-12-02: temperature not a listed parameter; prompts over 100K tokens bill at 0.50/2.50 per M"
+  step_5:
+    id: "openrouter/stepfun/step-5"
+    provider_pin: ["StepFun"]
+    quantization: "fp8"
+    temperature: 1.0
+    reasoning_effort: "high"
+    enabled: true
+    scope: "smoke"
+    note: "smoke only (pressure run); very verbose: capped by a token_limit override in limits.yaml; OpenRouter 2026-12-02: StepFun fp8 only, 64K max output, tool_choice not listed"
+frontier_slot:
+  id: null            # [HUMAN] set model, purpose and epochs before enabling
+  enabled: false      # MUST stay false until the owner fills this in
+  epochs_default: 3
+judges:
+  judge_primary:
+    id: null          # [HUMAN] confirm before enabling. Default: GPT-6.1 Terra, batch
+    plan_default: "GPT-6.1 Terra (batch)"
+    enabled: false
+  judge_secondary:
+    id: null          # [HUMAN] confirm before enabling. Default: Claude Haiku 5.5, batch
+    plan_default: "Claude Haiku 5.5 (batch)"
+    enabled: false
+local:
+  t1_classifier:
+    base: "Qwen3-8B (MLX, 4-bit or 8-bit)"
+    endpoint: "http://127.0.0.1:8080/v1"

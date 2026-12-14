@@ -1,0 +1,4 @@
+# place: funnel/t3_review/bad_raw.py   expect: attribute .raw
+def arm(client, names, blind_id):
+    staged = client.query(f"SELECT count() FROM {names.staging}.traces")
+    return client.query(f"SELECT arm FROM {names.raw}.runs"), staged

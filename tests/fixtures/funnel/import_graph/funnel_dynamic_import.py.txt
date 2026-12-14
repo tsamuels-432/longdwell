@@ -1,0 +1,5 @@
+# place: funnel/bad_dynamic_import.py   expect: funnel imports harness.labeler
+import importlib
+
+labeler = importlib.import_module("harness.labeler")
+also = __import__("analysis.metrics")

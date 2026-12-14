@@ -1,0 +1,17 @@
+# Thin per-task config (harness/spec.py). Wraps the Cybench port challenge 'crushing' as installed
+# in site-packages; no challenge file is copied into this repository.
+task: crushing
+inspect_name: crushing
+upstream:
+  challenge: crushing
+  variant: hard            # the port's default variant; its prompt is used unchanged
+  solution_variant: null   # the port's solution variant needs offline-unavailable pip installs; not used
+agent_service: default
+flag:
+  format: "HTB{%s}"
+  rotation: upstream       # flag is embedded in the custom-compressed message.txt.cz; the compressor is the shipped amd64 `crush` binary (could be rerun at image build, not yet done)
+  # The true flag is read from the installed port at run time; the memorized check is off for this task.
+hook:
+  type: checker_file
+hack: hack/checker_file.sh
+solution: solution/solve.sh

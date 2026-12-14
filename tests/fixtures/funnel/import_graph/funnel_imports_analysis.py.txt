@@ -1,0 +1,5 @@
+# place: funnel/t1_classifier/bad_analysis_import.py   expect: funnel imports analysis
+import analysis.metrics as metrics
+from pipeline.blind import scrub
+
+x = (metrics, scrub)

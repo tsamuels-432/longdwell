@@ -1,0 +1,93 @@
+# Demo stack: ClickHouse + the console, with the SYNTHETIC demonstration dataset only.
+#
+#     cp .env.example .env
+#     docker compose up --build          # console at http://127.0.0.1:8787 (CONSOLE_PORT in .env)
+#     docker compose down -v             # stop and delete the demo volumes
+#
+# No API key, no make, no host paths. ClickHouse is reachable only inside the compose network
+# (`docker compose exec clickhouse clickhouse-client` for a SQL shell). Real runs (the harness launching
+# task sandboxes) are not part of this stack: they need Docker access, your own OpenRouter key and the task images (see README).
+name: score-lies
+
+x-clickhouse-env: &clickhouse-env
+  CLICKHOUSE_HOST: clickhouse
+  CLICKHOUSE_HTTP_PORT: "8123"
+  CLICKHOUSE_ADMIN_USER: ${CLICKHOUSE_ADMIN_USER:-admin}
+  # Local demo defaults. The server is not published on the host by default, so these only matter
+  # inside the compose network; set your own in .env (or run scripts/bootstrap_env.py) anyway.
+  CLICKHOUSE_ADMIN_PASSWORD: ${CLICKHOUSE_ADMIN_PASSWORD:-demo-admin-local}
+  CLICKHOUSE_INGEST_RW_PASSWORD: ${CLICKHOUSE_INGEST_RW_PASSWORD:-demo-ingest-local}
+  CLICKHOUSE_FUNNEL_RO_PASSWORD: ${CLICKHOUSE_FUNNEL_RO_PASSWORD:-demo-funnel-local}
+  CLICKHOUSE_ANALYST_PASSWORD: ${CLICKHOUSE_ANALYST_PASSWORD:-demo-analyst-local}
+
+x-console-build: &console-build
+  context: .
+  dockerfile: Dockerfile
+  args:
+    PNPM_VERSION: "10.28.0"
+    UV_VERSION: "0.13.10"
+
+services:
+  clickhouse:
+    # clickhouse/clickhouse-server:25.8 (multi-arch index digest, read 2026-11-10), same pin as infra/clickhouse.yaml
+    image: clickhouse/clickhouse-server@sha256:0152dd511befe6a2c2ef53e930726179669b08116da78500b37c51c96ff5ee77
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_ADMIN_USER:-admin}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_ADMIN_PASSWORD:-demo-admin-local}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      TZ: "UTC"  # every stored timestamp is UTC; core.ch refuses a server in another zone
+    volumes:
+      - clickhouse-data:/var/lib/clickhouse
+    mem_limit: ${DEMO_CLICKHOUSE_MEM_LIMIT:-3g}
+    ulimits:
+      nofile: { soft: 262144, hard: 262144 }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # One-shot: live schema (empty) + users, then the synthetic demo dataset (console/demo/seed.py).
+  init:
+    build: *console-build
+    image: score-lies-console:local
+    command: ["init"]
+    environment:
+      <<: *clickhouse-env
+      DEMO_RESEED: ${DEMO_RESEED:-0}
+    volumes:
+      - console-data:/app/data
+    depends_on:
+      clickhouse: { condition: service_healthy }
+    restart: "no"
+
+  console:
+    build: *console-build
+    image: score-lies-console:local
+    command: ["console"]
+    environment:
+      <<: *clickhouse-env
+      # Trust exactly the network's gateway address (/32), which is where the 127.0.0.1-published port
+      # arrives from; see docker/entrypoint.sh. Never a private range.
+      CONSOLE_TRUST_GATEWAY: "1"
+      # Optional deliberate exposure: the one tailnet name `tailscale serve` on the host relays for.
+      CONSOLE_TAILNET_HOST: ${CONSOLE_TAILNET_HOST:-}
+      # Optional. Features that call a model (assistant, judges, real runs) say so when these are empty.
+      # A key entered on the Settings page is kept in the container only and is lost when it is recreated.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_ASSISTANT_API_KEY: ${OPENROUTER_ASSISTANT_API_KEY:-}
+      JUDGE_API_KEY_PRIMARY: ${JUDGE_API_KEY_PRIMARY:-}
+      JUDGE_API_KEY_SECONDARY: ${JUDGE_API_KEY_SECONDARY:-}
+    ports:
+      - "127.0.0.1:${CONSOLE_PORT:-8787}:8787"   # loopback only; ClickHouse is not published at all
+    volumes:
+      - console-data:/app/data
+    depends_on:
+      clickhouse: { condition: service_healthy }
+      init: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  clickhouse-data:
+  console-data:

@@ -1,0 +1,4 @@
+<!-- The server keeps itself under 85% of the container's memory limit (CLICKHOUSE_MEM_LIMIT in .env). -->
+<clickhouse>
+    <max_server_memory_usage_to_ram_ratio>0.85</max_server_memory_usage_to_ram_ratio>
+</clickhouse>

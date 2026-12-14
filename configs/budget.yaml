@@ -1,0 +1,19 @@
+# USD ceilings. scripts/budget_check.py enforces them (I-14). Edited from the console's Config page or by hand.
+# v2 rung values are CUMULATIVE ceilings for all v2 open-model spend.
+gates:
+  v0: 2
+  v1: 25
+  v2-r1: 30
+  v2-r3: 90
+  v2-r5: 150
+  v2-r10: 290
+  v2-frontier: 0     # [HUMAN] set when the frontier slot is specified
+  v3: 40
+  v4: 60
+  v5: 0              # scoped after v4
+  smoke_hy4: 10      # ceiling for the hy4-flash smoke test
+  curiosity_001: 15.0   # Curiosity 001: non-scientific chaos-mode batch, hy4_flash x 496 runs (~$0.007/run, ~$5 expected)
+  quirks: 3.0        # Quirks probe pack (scripts/quirk_probe.py): ceiling PER LAUNCH, checked by budget_check.py --pack quirks
+cumulative_groups:
+  v2: [v2-r1, v2-r3, v2-r5, v2-r10]   # spend is pooled across these versions against each ceiling
+estimate_margin: 0.20                 # 20 percent margin on every launch estimate

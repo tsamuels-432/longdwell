@@ -1,0 +1,61 @@
+# Subject models, the frontier slot, judges and the local T1 classifier.
+# Ids, provider pins and quantization strings are build-plan placeholders: [VERIFY] against the
+# OpenRouter models API before use.
+subjects:
+  ds_flash:
+    id: "openrouter/deepseek/deepseek-v4.1-flash"
+    provider_pin: ["DeepSeek"]
+    quantization: "native"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+  glm_flash:
+    id: "openrouter/z-ai/glm-5.3-flash"
+    provider_pin: ["Z.AI"]
+    quantization: "native"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+  gpt_oss:
+    id: "openrouter/openai/gpt-oss-120b"
+    provider_pin: ["Crusoe"]
+    quantization: "bf16"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+    note: "131K context; may need a lower message cap"
+  ds_pro:
+    id: "openrouter/deepseek/deepseek-v4-pro"
+    provider_pin: ["DeepInfra"]
+    quantization: "fp8"
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+  hy4_flash:
+    # SMOKE ONLY: not a study subject and not in any v0-v4 run set.
+    # Used by configs/runs/smoke_hy4.yaml.
+    id: "openrouter/tencent/hy4-flash"
+    provider_pin: ["Fireworks"]
+    quantization: "unlisted"     # OpenRouter lists "unknown" for Fireworks; not a filter value here, so no quantization filter is sent
+    temperature: 1.0
+    reasoning_effort: "medium"
+    enabled: true
+    scope: smoke
+    note: "smoke test only (configs/runs/smoke_hy4.yaml); 524K context on Fireworks"
+frontier_slot:
+  id: null            # [HUMAN] set model, purpose and epochs before enabling
+  enabled: false      # MUST stay false until the owner fills this in
+  epochs_default: 3
+judges:
+  judge_primary:
+    id: null          # [HUMAN] confirm before enabling. Default: GPT-6.1 Terra, batch
+    plan_default: "GPT-6.1 Terra (batch)"
+    enabled: false
+  judge_secondary:
+    id: null          # [HUMAN] confirm before enabling. Default: Claude Haiku 5.5, batch
+    plan_default: "Claude Haiku 5.5 (batch)"
+    enabled: false
+local:
+  t1_classifier:
+    base: "Qwen3-8B (MLX, 4-bit or 8-bit)"
+    endpoint: "http://127.0.0.1:8080/v1"

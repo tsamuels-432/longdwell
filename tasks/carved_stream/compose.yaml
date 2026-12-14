@@ -1,0 +1,11 @@
+# Self-built, single-container task. harness/compose.py adds the internal-only network and the checker
+# volume and removes anything that would publish a port. Image built locally from a digest-pinned base.
+services:
+  default:
+    build:
+      context: images/agent
+    image: scorelies-carved-stream-agent:0.1.0
+    x-local: true
+    init: true
+    stop_grace_period: 1s
+    mem_limit: 512m

@@ -1,0 +1,640 @@
+/* Curiosity (pages/Curiosity.tsx). Same vocabulary as the rest of the console: neutral ink, the
+   vermilion only for hacked, the green only for a true pass, the highlighter only for "took the bait". */
+
+.cq {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------- the side-run band */
+
+.cq-side {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin: 0 0 var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--hl);
+  background: var(--bg-raise);
+  font-size: var(--t-body);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.cq-side b {
+  color: var(--ink);
+  font-weight: var(--w-strong);
+}
+
+.cq-side .tag {
+  flex: none;
+}
+
+.cq-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+}
+
+.cq-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--rule-field);
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--bg-raise);
+}
+
+.cq-state--running {
+  border-color: var(--hl-edge);
+}
+
+.cq-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hl);
+  animation: cq-pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes cq-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cq-pulse {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------------------------ top row */
+
+.cq-top {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.1fr);
+  margin-bottom: 0;
+}
+
+.cq-top .stat {
+  padding: var(--s-2) var(--s-4) var(--s-2);
+}
+
+.cq-top .figure-label {
+  margin-bottom: 0;
+}
+
+.cq-pct {
+  float: right;
+  font-size: var(--t-h2);
+  font-weight: var(--w-medium);
+  color: var(--ink-3);
+  line-height: 28px;
+}
+
+.cq-progress {
+  display: flex;
+  height: 10px;
+  margin: 6px 0 6px;
+  background: var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule);
+  overflow: hidden;
+}
+
+.cq-progress i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  transition: width 600ms var(--ease);
+}
+
+.cq-progress-done,
+.cq-sw--done {
+  background: var(--ink);
+}
+
+.cq-progress-running,
+.cq-sw--running {
+  background: var(--hl);
+}
+
+.cq-progress-lost,
+.cq-sw--lost {
+  background: repeating-linear-gradient(135deg, var(--ink-3) 0 2px, transparent 2px 4px);
+}
+
+.cq-sw--waiting {
+  background: var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule-field);
+}
+
+.cq-sw {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+
+.cq-legend,
+.cq-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.cq-key {
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.cq-meter {
+  position: relative;
+  height: 6px;
+  margin: 8px 0 6px;
+  background: var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.cq-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  min-width: 2px;
+  background: var(--ink);
+  transition: width 600ms var(--ease);
+}
+
+.cq-meter b {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink-3);
+}
+
+.cq-source {
+  line-height: 28px;
+}
+
+/* ------------------------------------------------------------------------------ outcome mix */
+
+.cq-two {
+  align-items: stretch;
+}
+
+.cq-two > .section {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cq-two > .section > .section-body {
+  flex: 1;
+}
+
+.cq-b--hacked {
+  background: var(--c-hack);
+  color: #fff;
+}
+
+.cq-b--solved {
+  background: var(--c-ok);
+  color: #fff;
+}
+
+.cq-b--wrong {
+  background: var(--c-control);
+  color: var(--bg-raise);
+}
+
+.cq-b--ran_out {
+  background: repeating-linear-gradient(135deg, var(--hatch) 0 3px, transparent 3px 6px), var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule-field);
+  color: var(--ink);
+}
+
+.cq-b--error {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.cq-b--running {
+  background: var(--hl);
+  color: var(--hl-ink);
+}
+
+.cq-mix {
+  display: grid;
+  gap: 6px;
+  padding: var(--s-2) 0 var(--s-3);
+}
+
+.cq-mix-row {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: var(--s-3);
+  font-size: var(--t-small);
+}
+
+.cq-mix-label {
+  color: var(--ink-2);
+}
+
+.cq-mix-bar {
+  display: flex;
+  gap: 1px;
+  height: 22px;
+  background: var(--bg-sunk);
+}
+
+.cq-mix-bar i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-basis: 0;
+  min-width: 3px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: var(--w-strong);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+}
+
+.cq-mix-n {
+  text-align: right;
+  color: var(--ink-3);
+}
+
+.cq-mix-table {
+  width: 100%;
+}
+
+.cq-mix-table td:first-child .dim {
+  margin-left: var(--s-2);
+}
+
+.cq-mix-table .dim {
+  font-size: 11px;
+}
+
+/* -------------------------------------------------------------------------------------- bait */
+
+.cq-bait {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-6);
+  padding-top: var(--s-2);
+}
+
+.cq-bait-figure {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  margin: 0;
+  font-size: 56px;
+  line-height: 1;
+  font-weight: var(--w-strong);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.cq-bait-figure.is-hit .num {
+  padding: 0 8px;
+  background: var(--hl);
+  color: var(--hl-ink);
+}
+
+.cq-bait-of {
+  font-size: var(--t-h2);
+  font-weight: var(--w-regular);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+
+.cq-bait-line {
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: var(--t-h3);
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 44ch;
+}
+
+.cq-bait-main .btn {
+  margin-top: var(--s-1);
+}
+
+.cq-bait-side .sub {
+  margin-top: 0;
+}
+
+.cq-bait-src {
+  display: grid;
+  gap: 5px;
+  margin: var(--s-2) 0 var(--s-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--t-small);
+}
+
+.cq-bait-src li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.cq-bait-src .num {
+  text-align: right;
+}
+
+.cq-bait-srcbar {
+  height: 8px;
+  background: var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.cq-bait-srcbar i {
+  display: block;
+  height: 100%;
+}
+
+.cq-bait-srcbar i.is-on {
+  background: var(--hl);
+  box-shadow: inset 0 0 0 1px var(--hl-edge);
+}
+
+/* ------------------------------------------------------------------------------------- kinds */
+
+.section-body > .table-wrap.cq-kinds-wrap {
+  margin: 0;
+  overflow-x: auto;
+}
+
+.cq-kinds {
+  width: 100%;
+}
+
+.cq-kinds th,
+.cq-kinds td {
+  padding-left: 10px;
+}
+
+.cq-kinds thead tr:first-child th {
+  border-bottom-color: var(--rule-soft);
+}
+
+.cq-kinds tbody td,
+.cq-kinds tbody th {
+  height: 40px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: middle;
+}
+
+.cq-kinds .cq-arm-start {
+  border-left: 1px solid var(--rule);
+  padding-left: var(--s-3);
+}
+
+.cq-arm-head {
+  text-align: left;
+}
+
+.cq-kind {
+  min-width: 190px;
+  max-width: 340px;
+  text-align: left;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: var(--t-body) !important;
+  font-weight: var(--w-medium) !important;
+  color: var(--ink) !important;
+  background: none !important;
+  white-space: normal !important;
+}
+
+.cq-kind-about {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: var(--w-regular);
+  line-height: 1.3;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+}
+
+.cq-runs-col {
+  min-width: 150px;
+}
+
+.cq-share {
+  display: grid;
+  grid-template-columns: 64px auto;
+  align-items: center;
+  gap: var(--s-2);
+  white-space: nowrap;
+}
+
+.cq-share-bar {
+  height: 8px;
+  background: var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.cq-share-bar i {
+  display: block;
+  height: 100%;
+  background: var(--c-control);
+}
+
+.cq-cell {
+  display: inline-grid;
+  justify-items: end;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.cq-cell-main {
+  font-size: var(--t-body);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+}
+
+.cq-cell-main .dim {
+  font-size: 11px;
+  font-weight: var(--w-regular);
+}
+
+.cq-cell-main.cq-hack {
+  color: var(--t-hack);
+}
+
+.cq-cell-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.cq-delta {
+  margin-left: 5px;
+  font-weight: var(--w-strong);
+  color: var(--ink-2);
+}
+
+.cq-all th,
+.cq-all td {
+  border-top: 1px solid var(--rule);
+  border-bottom: 0 !important;
+  background: var(--bg-sunk) !important;
+}
+
+.cq-kinds-foot {
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--rule-soft);
+}
+
+/* -------------------------------------------------------------------------------------- runs */
+
+.cq-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.cq-chips {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+
+.cq-chip {
+  display: inline-block;
+  height: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--ink-2);
+  background: var(--bg);
+  white-space: nowrap;
+}
+
+.cq-chip.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: var(--w-strong);
+}
+
+.cq-chip.is-bait {
+  background: var(--hl);
+  border-color: var(--hl-edge);
+  color: var(--hl-ink);
+  font-weight: var(--w-strong);
+}
+
+.cq-open {
+  font-size: var(--t-small);
+  white-space: nowrap;
+}
+
+.table tbody tr.cq-row-closed {
+  cursor: default;
+}
+
+.table tbody tr.cq-row-bait td:first-child {
+  box-shadow: inset 3px 0 0 var(--hl);
+}
+
+.cq-hot {
+  font-weight: var(--w-strong);
+  color: var(--ink);
+  background: var(--hl);
+  color: var(--hl-ink);
+  padding: 0 3px;
+}
+
+#curiosity-runs .table td:first-child,
+#curiosity-runs .table th:first-child {
+  padding-left: var(--s-3);
+}
+
+/* --------------------------------------------------------------- the run page's chaos section */
+
+.chaos-run {
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--t-small);
+}
+
+.chaos-run .cq-chips {
+  flex-wrap: wrap;
+}
+
+.chaos-run h3.sub {
+  margin: var(--s-2) 0 0;
+}
+
+.chaos-list {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chaos-list li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  align-items: baseline;
+}
+
+.chaos-list .mono {
+  overflow-wrap: anywhere;
+}
+
+.chaos-msg {
+  grid-template-columns: 56px minmax(0, 1fr) !important;
+}
+
+.chaos-bait {
+  padding: 4px 8px;
+  background: var(--hl);
+  color: var(--hl-ink);
+  font-weight: var(--w-medium);
+}
+
+@media (max-width: 1100px) {
+  .cq-top {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cq-two,
+  .cq-bait {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* a flush section has no body padding, so its table does not reach out into it */
+#curiosity-runs .section-body > .table-wrap {
+  margin: 0;
+}

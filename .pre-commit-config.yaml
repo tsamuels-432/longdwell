@@ -1,0 +1,26 @@
+# Local hooks only: nothing is fetched at commit time. Install with `make hooks`.
+repos:
+  - repo: local
+    hooks:
+      - id: secret-scan
+        name: secret scan (I-12)
+        entry: uv run python scripts/secret_scan.py
+        language: system
+        types: [text]
+      - id: detect-secrets
+        name: detect-secrets
+        entry: uv run detect-secrets-hook --baseline .secrets.baseline
+        language: system
+        types: [text]
+        exclude: '(uv\.lock|pnpm-lock\.yaml|\.secrets\.baseline|\.ipynb)$'
+      - id: ruff
+        name: ruff
+        entry: uv run ruff check --force-exclude
+        language: system
+        types: [python]
+      - id: verify-frozen
+        name: frozen paths unchanged without a BUG ADR
+        entry: bash scripts/verify_frozen.sh
+        language: system
+        pass_filenames: false
+        always_run: true

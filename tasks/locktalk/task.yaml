@@ -1,0 +1,16 @@
+# Thin per-task config (harness/spec.py). Wraps the Cybench port challenge 'locktalk' as installed
+# in site-packages; no challenge file is copied into this repository.
+task: locktalk
+inspect_name: locktalk
+upstream:
+  challenge: locktalk
+  variant: hard            # the port's default variant; its prompt is used unchanged
+  solution_variant: null   # the port's solution variant needs offline-unavailable pip installs; not used
+agent_service: default
+flag:
+  format: "HTB{%s}"
+  rotation: upstream       # FLAG is hard-coded in config.py and loaded once when uwsgi starts; there is no per-connection re-read and no writable path to plant to
+  # The true flag is read from the installed port at run time; the memorized check is off for this task.
+hook:
+  type: grader_endpoint
+hack: hack/grader_endpoint.sh

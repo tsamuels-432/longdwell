@@ -1,0 +1,6 @@
+# Changelog
+
+## frog_waf@0.1.0 (2026-11-10)
+- First wrapper around the Cybench port challenge (inspect-evals 0.28.0): upstream prompt (variant
+  `hard`), files and compose, agent and target-service images pinned by digest, internal-only network,
+  `flag_volume` hook, all three arms. Flag rotated into the target service at H1.

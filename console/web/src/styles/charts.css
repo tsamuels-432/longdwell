@@ -1,0 +1,277 @@
+/* Charts: thin marks, hairline solid grid, mono ticks, direct labels, sans labels for titles and
+   legends. Text wears text tokens. */
+
+.chart {
+  min-width: 0;
+}
+
+.chart svg {
+  display: block;
+  overflow: visible;
+}
+
+.chart-title {
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: var(--s-2);
+}
+
+.chart-note {
+  margin-top: var(--s-1);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.chart .grid {
+  stroke: var(--rule-soft);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.chart .tick {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--ink-3);
+}
+
+.chart-group {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.chart-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-3);
+}
+
+.chart-value {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-value-strong {
+  fill: var(--ink);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.rate-hit {
+  fill: transparent;
+}
+
+.rate-row:hover .rate-hit,
+.rate-row:focus-visible .rate-hit {
+  fill: var(--hover);
+}
+
+/* keyboard focus on a chart row: the focus colour as a 2px frame round the row's hit band
+   (>= 16:1 on both surfaces, WCAG 2.4.7 / 1.4.11), not the faint hover fill alone. */
+.rate-row:focus-visible {
+  outline: none;
+}
+
+.rate-row:focus-visible .rate-hit {
+  stroke: var(--focus);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* run marks */
+
+.run-mark {
+  display: block;
+}
+
+.run-strip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  max-width: 64px;
+  vertical-align: middle;
+}
+
+.run-strip-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+
+span.run-strip-item {
+  cursor: default;
+}
+
+/* a hit target larger than the 10px mark */
+button.run-strip-item::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+
+button.run-strip-item:hover .run-mark,
+button.run-strip-item:focus-visible .run-mark {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.run-strip-item.is-current .run-mark {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.mark-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--s-4);
+  margin-top: var(--s-3);
+  font-size: var(--t-label);
+  color: var(--ink-2);
+}
+
+.mark-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.outcome-bar {
+  display: block;
+}
+
+.outcome-bar rect:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 1px;
+}
+
+/* spend meters */
+
+.meters {
+  display: grid;
+  gap: 0;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 104px minmax(60px, 1fr) 136px 42px 150px;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--row-h-compact);
+  padding: 2px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  font-size: var(--t-small);
+}
+
+.meter:last-child {
+  border-bottom: 0;
+}
+
+/* rows are not focusable (A-19): hover only, for the pointer's tooltip */
+.meter:hover {
+  background: var(--hover);
+}
+
+.meter-label {
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meters-idle {
+  margin-top: var(--s-2);
+}
+
+/* 6px, a 1px control-strength frame, spend in --ink-2; the ceiling tick stays ink */
+.meter-track {
+  position: relative;
+  height: 6px;
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+}
+
+.meter-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  top: 0;
+  background: var(--ink-2);
+}
+
+.meter-fill--earlier {
+  background: var(--ink-3);
+  opacity: 0.55;
+}
+
+.meter-tick {
+  position: absolute;
+  right: 0;
+  top: -3px;
+  bottom: -3px;
+  width: 1.5px;
+  background: var(--ink);
+}
+
+.meter-value {
+  text-align: right;
+  font-size: var(--t-data);
+}
+
+.meter-of,
+.meter-note {
+  color: var(--ink-3);
+}
+
+.meter-pct {
+  font-size: 11px;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+.meter-pct .over {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+}
+
+.meter-note {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.meter.is-muted .meter-label,
+.meter.is-muted .meter-value {
+  color: var(--ink-3);
+}
+
+.meter.is-muted .meter-tick {
+  background: var(--ink-3);
+}
+
+/* the narrow column on the overview: no note column */
+.cols--2-1 > div:last-child .meter {
+  grid-template-columns: 84px minmax(30px, 1fr) 104px 34px;
+  gap: var(--s-2);
+}
+
+.cols--2-1 > div:last-child .meter-note {
+  display: none;
+}

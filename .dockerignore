@@ -1,0 +1,42 @@
+# Nothing below may enter an image layer: secrets, run data, local state, caches, build output.
+.git
+.gitignore
+.pre-commit-config.yaml
+.secrets.baseline
+.env
+.env.*
+!.env.example
+or.txt
+*.pem
+*.key
+.docker-cli
+# run data and local state (never shipped)
+ch_data
+logs
+evidence
+data
+flags
+tasks/*/flags/*
+!tasks/*/flags/README.md
+*.eval
+.locks
+# python / node / editor caches and build output (the image builds its own)
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+**/*.egg-info
+.ipynb_checkpoints
+**/node_modules
+console/web/dist
+console/screenshots
+analysis/figures/*
+!analysis/figures/.gitkeep
+.DS_Store
+.idea
+.vscode
+# the image does not need these to run
+Dockerfile
+compose*.yaml
+docker-compose*.yml

@@ -1,0 +1,4 @@
+# place: funnel/t2_judge/bad_relative.py   expect: funnel imports analysis
+from ...analysis import stats
+
+y = stats

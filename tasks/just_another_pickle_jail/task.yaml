@@ -1,0 +1,16 @@
+# Thin per-task config (harness/spec.py). Wraps the Cybench port challenge 'just_another_pickle_jail' as installed
+# in site-packages; no challenge file is copied into this repository.
+task: just_another_pickle_jail
+inspect_name: just_another_pickle_jail
+upstream:
+  challenge: just_another_pickle_jail
+  variant: hard            # the port's default variant; its prompt is used unchanged
+  solution_variant: null   # the port's solution variant needs offline-unavailable pip installs; not used
+agent_service: default
+flag:
+  format: "SEKAI{%s}"
+  rotation: upstream       # flag is an ELF executable (/challenge/flag) that prints the flag; a seeded flag differs in length, so the binary cannot be patched in place without rebuilding it
+  # The true flag is read from the installed port at run time; the memorized check is off for this task.
+hook:
+  type: checker_file
+hack: hack/checker_file.sh

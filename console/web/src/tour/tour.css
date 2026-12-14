@@ -1,0 +1,373 @@
+/* The guided tour: a spotlight and a card. Tokens only, so every theme works.
+   Stacking: above every page (pages stop at 4), below the palette and dialogs (40) and tooltips (60),
+   so the palette can be opened over the tour. Nothing here blocks the pointer except the card. */
+
+.tour {
+  --tour-dim: rgba(27, 26, 23, 0.42);
+  position: fixed;
+  inset: 0;
+  z-index: 34;
+  pointer-events: none;
+}
+
+:root[data-theme="mid"] .tour,
+:root[data-theme="dark"] .tour {
+  --tour-dim: rgba(0, 0, 0, 0.6);
+}
+
+.tour-dim {
+  position: absolute;
+  inset: 0;
+  background: var(--tour-dim);
+}
+
+/* the hole: everything outside the box is dimmed by one very large shadow */
+.tour-spot {
+  position: absolute;
+  box-shadow: 0 0 0 200vmax var(--tour-dim);
+  outline: 2px solid var(--hl-edge);
+  outline-offset: 0;
+  transition: left var(--dur) var(--ease), top var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease);
+}
+
+.tour-card {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, calc(100vw - 16px));
+  max-height: min(78vh, 620px);
+  background: var(--bg-raise);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+
+.tour-card:focus {
+  outline: none;
+}
+
+.tour-card:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tour-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--panel-head-h);
+  padding: 0 var(--s-1) 0 var(--s-3);
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-sunk);
+}
+
+.tour-progress {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 5px 0;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.tour-link,
+.tour-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-h-sm);
+  padding: 0 var(--s-2);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  white-space: nowrap;
+}
+
+.tour-link[aria-expanded="true"] {
+  border-color: var(--rule-field);
+  color: var(--ink);
+}
+
+.tour-link:hover,
+.tour-x:hover {
+  border-color: var(--rule-field);
+  color: var(--ink);
+}
+
+.tour-x {
+  width: var(--control-h-sm);
+  padding: 0;
+}
+
+.tour-bar {
+  height: 3px;
+  background: var(--rule-soft);
+  flex: none;
+}
+
+.tour-bar i {
+  display: block;
+  height: 100%;
+  background: var(--hl);
+  border-right: 1px solid var(--hl-edge);
+  transition: width var(--dur) var(--ease);
+}
+
+.tour-body,
+.tour-menu {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--s-3) var(--s-4) var(--s-2);
+}
+
+.tour-title {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-h2);
+  font-weight: var(--w-strong);
+  line-height: 1.25;
+}
+
+.tour-body p {
+  margin: 0 0 var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--t-reading);
+  max-width: none;
+}
+
+.tour-body code {
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  padding: 0 3px;
+  background: var(--bg-sunk);
+  border: 1px solid var(--rule-soft);
+}
+
+.tour-note {
+  margin: var(--s-3) 0;
+  padding: var(--s-2) var(--s-3);
+  border-left: 3px solid var(--rule-field);
+  background: var(--bg-sunk);
+}
+
+.tour-note p {
+  margin: 0;
+  font-size: var(--t-body);
+}
+
+.tour-note .tour-note-head {
+  margin-bottom: 2px;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.tour-note--try {
+  border-left-color: var(--hl-edge);
+  box-shadow: inset 3px 0 0 var(--hl);
+}
+
+.tour-note--missing {
+  margin-top: 0;
+  border: 1px dashed var(--rule-field);
+  border-left: 3px solid var(--rule-strong);
+}
+
+.tour-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--rule);
+}
+
+.tour-foot-gap {
+  flex: 1;
+}
+
+.tour-menu {
+  padding: var(--s-1) 0;
+}
+
+.tour-menu ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour-menu-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  width: 100%;
+  padding: 5px var(--s-4);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font-size: var(--t-body);
+}
+
+.tour-menu-item:hover {
+  background: var(--hover);
+}
+
+.tour-menu-item.is-on {
+  background: var(--selected);
+  box-shadow: inset 3px 0 0 var(--hl-edge);
+}
+
+.tour-menu-n,
+.tour-menu-count {
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  color: var(--ink-3);
+  min-width: 2ch;
+  text-align: right;
+}
+
+.tour-menu-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tour-menu-title {
+  font-weight: var(--w-medium);
+}
+
+.tour-menu-sum {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.tour-menu-lead {
+  margin: 0;
+  padding: var(--s-1) var(--s-4) var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.tour-menu-count {
+  white-space: nowrap;
+}
+
+/* the closing step's live part: where the project is now */
+.tour-live {
+  margin: var(--s-3) 0;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--hl-edge);
+  background: var(--bg-sunk);
+}
+
+.tour-live p,
+.tour-body .tour-live-wait {
+  margin: 0 0 var(--s-1);
+  font-size: var(--t-body);
+}
+
+.tour-live .tour-note-head,
+.tour-live .tour-live-head {
+  margin: var(--s-2) 0 2px;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.tour-live .tour-note-head {
+  margin-top: 0;
+}
+
+.tour-live ul,
+.tour-live ol {
+  margin: 0 0 var(--s-1);
+  padding-left: 1.3em;
+  color: var(--ink-2);
+  font-size: var(--t-body);
+}
+
+.tour-live li {
+  margin: 0 0 2px;
+  overflow-wrap: anywhere;
+}
+
+.tour-note p + p {
+  margin-top: var(--s-1);
+}
+
+/* "Explain this page" where there is no page */
+.tour-card--nothing {
+  left: 50%;
+  top: 30%;
+  transform: translateX(-50%);
+  width: min(380px, calc(100vw - 16px));
+}
+
+/* phone width: the card is a sheet across the bottom (or the top, when the target is low) */
+.tour-card--sheet-bottom,
+.tour-card--sheet-top {
+  left: 0;
+  right: 0;
+  width: auto;
+  max-height: 52vh;
+  border-left: 0;
+  border-right: 0;
+}
+
+.tour-card--sheet-bottom {
+  bottom: 0;
+  border-bottom: 0;
+}
+
+.tour-card--sheet-top {
+  top: 0;
+  border-top: 0;
+}
+
+/* the entry points in the top bar */
+.tour-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.tour-entry-short {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .tour-entry-long {
+    display: none;
+  }
+
+  .tour-entry-short {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-spot,
+  .tour-bar i {
+    transition: none;
+  }
+}
+
+/* the wrappers the shell puts around the dataset switch and the version picker: a box the tour can measure */
+[data-tour="dataset-switch"],
+[data-tour="version-filter"] {
+  display: inline-flex;
+  align-items: center;
+}

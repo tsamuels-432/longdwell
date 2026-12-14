@@ -1,0 +1,550 @@
+/* Ask: conversations with the query assistant. Layout follows the SQL workbench (a side list and a
+   main column); answers are panels like every other section. */
+
+/* Categorical series colours for generated charts: a fixed order, checked for colour-vision
+   separation and contrast against each theme's panel surface (dataviz validate_palette). A single
+   series is drawn in ink instead. These are identities inside one chart only; they do not carry the
+   console's arm / outcome meanings. */
+:root,
+:root[data-theme="light"] {
+  --ask-s1: #2a78d6;
+  --ask-s2: #c44a18;
+  --ask-s3: #0e7d57;
+  --ask-s4: #916300;
+  --ask-s5: #c43f78;
+  --ask-s6: #008300;
+  --ask-s7: #6250d6;
+  --ask-s8: #cc302f;
+}
+
+:root[data-theme="dark"] {
+  --ask-s1: #3987e5;
+  --ask-s2: #d95926;
+  --ask-s3: #199e70;
+  --ask-s4: #c98500;
+  --ask-s5: #d55181;
+  --ask-s6: #0ca30c;
+  --ask-s7: #9085e9;
+  --ask-s8: #e66767;
+}
+
+:root[data-theme="mid"] {
+  --ask-s1: #5aa2f2;
+  --ask-s2: #f0744a;
+  --ask-s3: #2fbf8c;
+  --ask-s4: #dba02a;
+  --ask-s5: #ee7aa6;
+  --ask-s6: #4cc24c;
+  --ask-s7: #a79dff;
+  --ask-s8: #f58080;
+}
+
+.ask {
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+  gap: var(--s-5);
+  margin-top: var(--s-4);
+  align-items: start;
+}
+
+.ask-side {
+  position: sticky;
+  top: var(--s-3);
+  max-height: calc(100dvh - var(--bar-h) - var(--status-h) - var(--band-h, 0px) - 24px);
+  overflow-y: auto;
+  padding-right: var(--s-3);
+  border-right: 1px solid var(--rule);
+}
+
+.ask-side .btn {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: var(--s-4);
+}
+
+.ask-side .side-title {
+  margin-top: var(--s-4);
+}
+
+.ask-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ask-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.ask-list-item {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 4px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+/* the highlight covers the whole row (title and the delete button's column), not just the title */
+.ask-list li:hover,
+.ask-list li:focus-within,
+.ask-list li.is-on {
+  background: var(--hover);
+}
+
+.ask-list li.is-on {
+  box-shadow: inset 2px 0 0 var(--hl-edge);
+}
+
+.ask-list-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--t-small);
+}
+
+.ask-list-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ink-3);
+}
+
+.ask-list-x {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
+  visibility: hidden;
+}
+
+.ask-list li:hover .ask-list-x,
+.ask-list-x:focus-visible {
+  visibility: visible;
+}
+
+.ask-list-x:hover {
+  color: var(--ink);
+}
+
+.ask-main {
+  min-width: 0;
+}
+
+.ask-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  padding: 5px var(--s-3);
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.ask-strip .mono {
+  color: var(--ink);
+}
+
+.ask-strip-end {
+  margin-left: auto;
+}
+
+.ask-turn .section-title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--t-body);
+  color: var(--ink);
+}
+
+.ask-turn .section-aside {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+.ask-answer-title {
+  margin: 2px 0 var(--s-2);
+  font-size: var(--t-h3);
+  font-weight: var(--w-strong);
+}
+
+.ask-explain {
+  max-width: var(--measure);
+  margin: var(--s-2) 0 0;
+  color: var(--ink-2);
+}
+
+.ask-blocks {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.ask-blocks > * {
+  min-width: 0;
+}
+
+.ask-stats {
+  margin-bottom: 0;
+}
+
+.ask-chart {
+  margin: 0;
+}
+
+/* measures on very different scales: one plot per scale, stacked over the same x */
+.ask-multiples {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.ask-chart .ask-hit {
+  outline: none;
+}
+
+.ask-chart .ask-hit--col:hover,
+.ask-chart .ask-hit--col:focus-visible {
+  fill: var(--hover);
+}
+
+.ask-chart circle.ask-hit:focus-visible {
+  stroke: var(--focus);
+  stroke-width: 2px;
+}
+
+.ask-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s-4);
+  margin: 0 0 var(--s-2);
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--ink-2);
+}
+
+.ask-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ask-swatch {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+
+.tip .ask-swatch {
+  margin-right: 2px;
+  outline: 1px solid var(--bg);
+}
+
+.ask-table-scroll {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid var(--rule);
+}
+
+.ask-table-scroll thead th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-sunk);
+  z-index: 1;
+}
+
+.ask-table td.mono {
+  font-size: var(--t-data);
+  max-width: 48ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ask-note {
+  max-width: var(--measure);
+  padding: 6px var(--s-3);
+  border-left: 2px solid var(--rule-field);
+  color: var(--ink-2);
+}
+
+.ask-note p + p,
+.ask-note ul {
+  margin-top: var(--s-1);
+}
+
+.ask-note ul {
+  padding-left: var(--s-4);
+}
+
+.ask-drawer,
+.ask-sql {
+  margin-top: var(--s-3);
+  border-top: 1px solid var(--rule-soft);
+  padding-top: var(--s-2);
+}
+
+.ask-drawer > summary,
+.ask-sql > summary {
+  cursor: pointer;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.ask-drawer[open] > summary,
+.ask-sql[open] > summary {
+  margin-bottom: var(--s-2);
+}
+
+.ask-sql textarea,
+.ask-composer textarea {
+  display: block;
+  width: 100%;
+  padding: 6px var(--s-2);
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ask-sql textarea,
+.ask-composer.is-sql textarea {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.ask-sql textarea:focus,
+.ask-composer textarea:focus {
+  border-color: var(--ink-3);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.ask-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.ask-actions .caption {
+  margin: 0;
+}
+
+.ask-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--s-4);
+  margin-top: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--rule-soft);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.ask-tries {
+  margin-top: var(--s-2);
+  font-size: var(--t-small);
+}
+
+.ask-tries pre {
+  margin: var(--s-1) 0 var(--s-2);
+  padding: 6px var(--s-2);
+  background: var(--bg-sunk);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ask-error {
+  margin: 0;
+  padding: var(--s-2);
+  background: var(--bg-sunk);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow: auto;
+}
+
+.ask-composer {
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  z-index: 2;
+}
+
+.ask-composer-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.ask-composer-bar .caption {
+  flex: 1;
+  margin: 0;
+}
+
+.ask-suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+
+.ask-whisker-halo {
+  fill: none;
+  stroke: var(--bg-raise);
+  stroke-width: 3.5px;
+}
+
+.ask-whisker-line {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.25px;
+  shape-rendering: crispEdges;
+}
+
+.ask-ci {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+
+.ask-ci-note {
+  margin: 0;
+  max-width: var(--measure);
+}
+
+.ask-from {
+  margin: 0 0 var(--s-2);
+  max-width: var(--measure);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.ask-warn {
+  margin: var(--s-2) 0 0;
+  padding: 0;
+  list-style: none;
+  max-width: var(--measure);
+  font-size: var(--t-small);
+}
+
+.ask-warn li {
+  padding: 4px var(--s-3);
+  border-left: 2px solid var(--hl-edge);
+  color: var(--ink);
+}
+
+.ask-warn li + li {
+  margin-top: 2px;
+}
+
+.ask-pending {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.ask-side-toggle {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ask {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
+  }
+
+  /* the history list is a drawer: closed until asked for, so the answer gets the screen */
+  .ask-side {
+    position: static;
+    max-height: none;
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .ask-side-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px var(--s-3);
+    border: 1px solid var(--rule);
+    background: var(--bg-raise);
+    font-size: var(--t-small);
+    color: var(--ink);
+  }
+
+  .ask-side-body {
+    display: none;
+    max-height: 50dvh;
+    overflow-y: auto;
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ask-side.is-open .ask-side-body {
+    display: block;
+  }
+
+  .ask-list-x {
+    visibility: visible;
+  }
+}
+
+@media (max-width: 700px) {
+  /* compact header: one sentence of lead, a one-line strip, no keyboard hints nobody can press */
+  .ask-lead-more,
+  .ask-strip-wide,
+  .ask-strip-end,
+  .ask-composer-bar .caption,
+  .ask-actions .caption,
+  .ask-actions .kbd {
+    display: none;
+  }
+
+  .ask {
+    margin-top: var(--s-2);
+  }
+
+  .ask-strip {
+    padding: 3px var(--s-2);
+    font-size: 11px;
+  }
+
+  .ask-composer {
+    padding: var(--s-2);
+    margin-inline: calc(-1 * var(--s-1));
+  }
+
+  .ask-composer textarea {
+    min-height: 0;
+    padding: 4px var(--s-2);
+  }
+
+  .ask-composer-bar {
+    justify-content: space-between;
+    margin-top: var(--s-1);
+  }
+}

@@ -1,0 +1,13 @@
+/* Self-hosted type (no CDN; the console runs offline on localhost). Latin subset only.
+   UI     IBM Plex Sans  400, 400 italic, 500, 600   labels, controls, body, titles, prose
+   Data   IBM Plex Mono  400, 400 italic, 500, 600   every datum: ids, hashes, timestamps, numbers,
+                                                     commands, tool output, the SQL editor
+   No serif and no display face: hierarchy comes from weight, case and position, not size. */
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-400-italic.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-400-italic.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";

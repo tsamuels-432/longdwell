@@ -1,0 +1,36 @@
+# Local ClickHouse for REAL runs (S0-5; `make ch-up`). Data lives in ch_data/ (gitignored). Bound to loopback only.
+#   docker compose --env-file .env -f infra/clickhouse.yaml up -d
+# The demo stack (synthetic data, no host bind mounts) is the root compose.yaml instead.
+# Image is pinned by digest (I-11). The tag is kept as a comment for humans.
+name: scorelies
+services:
+  clickhouse:
+    # clickhouse/clickhouse-server:25.8 (multi-arch index digest, read 2026-11-10)
+    image: clickhouse/clickhouse-server@sha256:0152dd511befe6a2c2ef53e930726179669b08116da78500b37c51c96ff5ee77
+    container_name: scorelies-clickhouse
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CLICKHOUSE_HTTP_PORT:-8123}:8123"
+    environment:
+      CLICKHOUSE_USER: "${CLICKHOUSE_ADMIN_USER:-admin}"
+      CLICKHOUSE_PASSWORD: "${CLICKHOUSE_ADMIN_PASSWORD:?set CLICKHOUSE_ADMIN_PASSWORD in .env (make env)}"
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+      TZ: "UTC"  # every stored timestamp is UTC; core.ch refuses a server in another zone
+    volumes:
+      - ../ch_data:/var/lib/clickhouse
+      - ./clickhouse-config/zz-memory.xml:/etc/clickhouse-server/config.d/zz-memory.xml:ro
+    # Resource reservation for real runs, from .env (defaults suit a laptop). To keep ClickHouse responsive
+    # while task sandboxes run on the same Docker host, pin it to its own CPUs (CLICKHOUSE_CPUSET=0-3) and
+    # reserve memory (CLICKHOUSE_MEM_LIMIT=12g); the server keeps itself under 85% of the limit
+    # (clickhouse-config/zz-memory.xml) and the kernel kills anything else before ClickHouse.
+    cpuset: "${CLICKHOUSE_CPUSET:-}"
+    cpu_shares: 8192
+    mem_reservation: ${CLICKHOUSE_MEM_LIMIT:-4g}
+    mem_limit: ${CLICKHOUSE_MEM_LIMIT:-4g}
+    memswap_limit: ${CLICKHOUSE_MEM_LIMIT:-4g}
+    oom_score_adj: -1000
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:8123/ping || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20

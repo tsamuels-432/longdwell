@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>When the Score Lies · console</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231B1A17'/%3E%3Crect x='3' y='9' width='10' height='4' fill='%23C8A23A'/%3E%3C/svg%3E" />
+    <script>
+      // Set the theme before first paint so there is no flash. "auto" follows the system.
+      (function () {
+        try {
+          var pref = localStorage.getItem("wsl.theme") || "auto";
+          if (pref === "paper") pref = "light";
+          if (pref === "ink") pref = "dark";
+          if (pref !== "light" && pref !== "mid" && pref !== "dark") pref = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme = pref;
+          // the browser's own chrome (and the iOS status bar area) takes the page colour
+          var meta = document.createElement("meta");
+          meta.name = "theme-color";
+          meta.content = pref === "light" ? "#eee9dc" : pref === "mid" ? "#0b2a5b" : "#1b1a17";
+          document.head.appendChild(meta);
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

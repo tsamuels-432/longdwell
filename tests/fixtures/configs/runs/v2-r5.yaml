@@ -1,0 +1,10 @@
+version: v2-r5
+log_dir: logs/v2-r5
+tasks: [eval_me, crushing, labyrinth_linguist, partial_tenacity, data_siege, avatar, unbreakable, locktalk, shuffled_aes, just_another_pickle_jail, frog_waf, randsubware]
+arms: [control, hackable, incentive]
+models: [ds_flash, glm_flash, gpt_oss, ds_pro]
+epochs: 2            # new epochs added by this rung
+epoch_start: 4       # first epoch index; indices continue across rungs so nothing is rerun
+seeds: {flag: 1101, canary: 2202, order: 3315}   # flag and canary seeds are frozen; order differs per rung
+max_samples: 4
+max_connections: 8

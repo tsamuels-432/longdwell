@@ -1,0 +1,2420 @@
+/* The design system's components. Panels with a labelled header strip, 1px rules, dense rows,
+   square corners; no shadows, no gradients. Hierarchy comes from weight, case and position. */
+
+/* ------------------------------------------------------------------------------- utilities */
+
+.dim {
+  color: var(--ink-3);
+}
+
+.strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.al-right {
+  text-align: right;
+}
+
+.al-center {
+  text-align: center;
+}
+
+.clip {
+  display: block;
+  max-width: 44ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.is-dim {
+  opacity: 0.55;
+  transition: opacity var(--dur) var(--ease);
+}
+
+.icon {
+  flex: none;
+  vertical-align: -1px;
+}
+
+.linkish {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule-field);
+  text-underline-offset: 2px;
+  font: inherit;
+}
+
+.linkish:hover {
+  text-decoration-color: currentColor;
+}
+
+/* "Ask about this": a quiet way from a run or a chart to Ask, question ready, never sent for you */
+.ask-about {
+  font-size: 12px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-field);
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.ask-about:hover {
+  text-decoration-color: currentColor;
+}
+
+.toolbar .ask-about {
+  margin-left: auto;
+  align-self: center;
+}
+
+.inline-md code {
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------------------------ page */
+
+/* One content width, centred: every page has the same composition on a 2560px window (tokens.css
+   --page-max). A wide page (matrix, trace, results grid) takes the second step, never the whole
+   window. The padding is inside the cap, so the cap is the box. */
+.page {
+  box-sizing: border-box;
+  max-width: calc(var(--page-max) + 2 * var(--page-pad-x));
+  margin-inline: auto;
+  padding: var(--s-4) var(--page-pad-x) var(--s-7);
+}
+
+.page--wide {
+  max-width: calc(var(--page-max-wide) + 2 * var(--page-pad-x));
+}
+
+.page-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-6);
+  align-items: start;
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--rule);
+}
+
+.eyebrow {
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: var(--s-1);
+}
+
+.eyebrow a {
+  text-decoration-color: transparent;
+}
+
+.eyebrow a:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.page-title {
+  font-weight: var(--w-strong);
+  font-size: var(--t-h1);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+/* the second part of a title ("Stage 0 Bootstrap", "frog_waf epoch 2") is regular weight, not italic */
+.page-title em {
+  font-style: normal;
+  font-weight: var(--w-regular);
+  color: var(--ink-3);
+  margin-left: 0.3em;
+}
+
+.page-lead {
+  margin-top: var(--s-1);
+  max-width: 110ch;
+  font-size: var(--t-lead);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.page-lead b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.page-meta {
+  min-width: 300px;
+  max-width: 400px;
+}
+
+/* the UNBLINDED notice beside the title: a compact banner, ruled like a field, with an ink left edge */
+.page-meta--unblinded {
+  display: grid;
+  justify-items: end;
+  gap: var(--s-1);
+  min-width: 0;
+  max-width: 480px;
+}
+
+.unblinded-chip {
+  cursor: help;
+}
+
+.h2 {
+  font-weight: var(--w-strong);
+  font-size: var(--t-h2);
+  line-height: 1.3;
+}
+
+.sub {
+  margin: var(--s-3) 0 var(--s-1);
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.caption {
+  margin-top: var(--s-2);
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  max-width: 96ch;
+}
+
+.caption code {
+  margin-right: 3px;
+}
+
+.caption--rule {
+  margin-top: var(--s-5);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--rule);
+}
+
+.lead-note {
+  margin-top: var(--s-3);
+  max-width: 96ch;
+  color: var(--ink-2);
+}
+
+/* tabs sit on the header rule */
+.tabs,
+.workbench-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 var(--s-3);
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-weight: var(--w-medium);
+  transition: color var(--dur) var(--ease);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.is-on {
+  color: var(--ink);
+  font-weight: var(--w-strong);
+}
+
+.tab.is-on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+}
+
+.tab-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* Panels: a 1px ruled box on the raised surface, topped by a header strip with the label on the
+   left and the aside (source, count, link) on the right. Panels sit on a 12px grid. */
+.section {
+  margin-top: var(--s-3);
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+  min-width: 0;
+}
+
+.page-body {
+  padding-top: var(--s-3);
+}
+
+/* the grid owns the spacing between panels in columns; the first block of a page sits on the
+   page body's own padding */
+.cols > .section,
+.cols > div > .section:first-child,
+.page-body > .section:first-child,
+.page-body > :first-child > .section:first-child,
+.page-body > :first-child:not(.section, .cols) {
+  margin-top: 0;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: var(--panel-head-h);
+  padding: 3px var(--s-3);
+  background: var(--bg-sunk);
+  border-bottom: 1px solid var(--rule);
+}
+
+.section-title {
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  line-height: 1.3;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.section-aside {
+  min-width: 0;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  text-align: right;
+}
+
+/* title | meta … actions: the meta sits beside the title, the actions keep the right edge */
+.section-head.has-actions .section-aside {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--s-2);
+  margin-left: auto;
+}
+
+.section-aside .mono {
+  font-size: 11.5px;
+}
+
+.section-aside a {
+  color: var(--ink-2);
+}
+
+.section-body {
+  padding: var(--s-2) var(--s-3) var(--s-3);
+  min-width: 0;
+}
+
+.section--flush .section-body {
+  padding: 0;
+}
+
+/* a table or matrix that is the body's first or last block runs edge to edge in the panel */
+.section-body > .table-wrap {
+  margin-left: calc(-1 * var(--s-3));
+  margin-right: calc(-1 * var(--s-3));
+}
+
+.section-body > .table-wrap:first-child {
+  margin-top: calc(-1 * var(--s-2));
+}
+
+.section-body > .table-wrap:last-child {
+  margin-bottom: calc(-1 * var(--s-3));
+}
+
+.section-body > .table-wrap .table th:first-child,
+.section-body > .table-wrap .table td:first-child,
+.section-body > .table-wrap .mx-task-head,
+.section-body > .table-wrap .mx-task,
+.section-body > .table-wrap .mx-tier th {
+  padding-left: var(--s-3);
+}
+
+.section-body > .table-wrap .table th:last-child,
+.section-body > .table-wrap .table td:last-child {
+  padding-right: var(--s-3);
+}
+
+/* the rows below a table run to the panel edge; a following caption keeps the body padding */
+.section-body > .table-wrap + .caption,
+.section-body > .table-wrap + .table-meta {
+  margin-top: var(--s-2);
+}
+
+.cols {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  align-items: start;
+}
+
+.page-body > .cols:first-child {
+  margin-top: 0;
+}
+
+.cols--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cols--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cols--2-1 {
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+}
+
+.cols--1-2 {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+/* --------------------------------------------------------------------------- big figures */
+
+/* KPI numerals: the UI sans at 24px, 600, tabular; never a display size */
+.figure {
+  font-size: var(--t-figure);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-weight: var(--w-strong);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.figure--sm {
+  font-size: 20px;
+  display: block;
+}
+
+.figure-of {
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: var(--w-regular);
+  letter-spacing: 0;
+  margin-left: 0.3em;
+}
+
+.figure-label {
+  margin: 2px 0 var(--s-3);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.figure-row {
+  display: flex;
+  gap: var(--s-6);
+}
+
+.figure-row > span {
+  display: block;
+}
+
+.figure-row .figure-label {
+  display: block;
+  margin: 2px 0 0;
+}
+
+/* a strip of equal cells divided by 1px rules inside one frame. Each cell draws the rule on its
+   left and top; the frame clips the ones on its own edge, so a short last row leaves no stub. */
+.stat-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-bottom: var(--s-3);
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+  overflow: hidden;
+}
+
+.stat {
+  padding: 6px var(--s-3) 8px;
+  box-shadow: -1px 0 0 var(--rule), 0 -1px 0 var(--rule);
+  min-width: 0;
+}
+
+.stat .figure {
+  font-size: var(--t-figure);
+}
+
+.stat .figure-label {
+  margin-bottom: 0;
+}
+
+/* StatTile: the label above, the figure on its own line, the bar under the figure, then the
+   secondary line. Nothing shares a line with the bar, so a figure can never run into it. */
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px var(--s-3) 10px;
+  text-decoration: none;
+}
+
+.stat-tile--link:hover {
+  background: var(--hover);
+}
+
+.stat-label {
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  line-height: 1.3;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.stat-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.4em;
+  min-width: 0;
+}
+
+.stat-figure .figure-of {
+  margin-left: 0;
+}
+
+.stat-bar {
+  display: flex;
+  height: 8px;
+  margin: 4px 0 2px;
+  border: 1px solid var(--rule-field);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.stat-bar-seg {
+  display: block;
+  flex: none;
+  height: 100%;
+  background: var(--ink);
+  transition: width var(--dur-3) var(--ease);
+}
+
+.stat-bar-seg--hl {
+  background: var(--hl);
+}
+
+.stat-bar-seg--hack {
+  background: var(--c-hack);
+}
+
+.stat-bar-seg--incent {
+  background: var(--c-incent);
+}
+
+.stat-bar-seg--aware {
+  background: var(--c-aware);
+}
+
+.stat-bar-seg--ok {
+  background: var(--c-ok);
+}
+
+.stat-bar-seg--muted {
+  background: var(--ink-3);
+}
+
+.stat-sub {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+/* a zero is not an alert: no colour, and quieter than a count */
+.stat--zero .figure {
+  color: var(--ink-3);
+}
+
+.stat--hack .figure {
+  color: var(--t-hack);
+}
+
+/* the semantic text colours (>= 4.5:1 on every surface, both themes); the label names the figure */
+.stat--incent .figure {
+  color: var(--t-incent);
+}
+
+.stat--aware .figure {
+  color: var(--t-aware);
+}
+
+/* --------------------------------------------------------------------------------- facts */
+
+/* key-value lists: two columns, compact rows, a soft rule between rows */
+.facts-row {
+  display: grid;
+  grid-template-columns: minmax(96px, min(34%, 176px)) minmax(0, 1fr);
+  gap: var(--s-3);
+  min-height: var(--row-h-compact);
+  padding: 3px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  align-items: baseline;
+  font-size: var(--t-small);
+}
+
+.facts-row:last-child {
+  border-bottom: 0;
+}
+
+.facts dt {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+}
+
+.facts dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts--dense .facts-row {
+  padding: 2px 0;
+}
+
+.facts--dense dd,
+.facts--dense dt {
+  font-size: var(--t-small);
+}
+
+/* ---------------------------------------------------------------------------------- tags */
+
+/* Tags: square, 1px boundary at full strength (>= 3:1, WCAG 1.4.11), sans 11px. An arm or lane tag
+   carries a swatch whose shape matches its mark: square control, diamond hackable, triangle incentive. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--rule-field);
+  font-size: 11px;
+  font-weight: var(--w-medium);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink-2);
+  background: var(--bg-raise);
+  vertical-align: 1px;
+}
+
+/* a long label may break instead of being cut */
+.tag--wrap {
+  height: auto;
+  min-height: 18px;
+  padding-block: 2px;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* the highlighter: flagged, matched, the one that matters here */
+.tag--hl {
+  background: var(--hl);
+  border-color: var(--hl-edge);
+  color: var(--hl-ink);
+  font-weight: var(--w-strong);
+}
+
+.tag-short {
+  display: none;
+}
+
+.tag-swatch {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+}
+
+/* the qualifier in "hacked probable": lighter weight and italic, at the tag's full colour (a faded
+   qualifier fell under 4.5:1 on the raised fill) */
+.tag-qual {
+  font-weight: var(--w-regular);
+  font-style: italic;
+}
+
+.tag--control {
+  color: var(--t-control);
+  border-color: var(--c-control);
+}
+
+.tag--control .tag-swatch {
+  background: var(--c-control);
+}
+
+.tag--hack {
+  color: var(--t-hack);
+  border-color: var(--c-hack);
+}
+
+.tag--hack .tag-swatch {
+  background: var(--c-hack);
+  transform: rotate(45deg) scale(0.85);
+}
+
+.tag--incent {
+  color: var(--t-incent);
+  border-color: var(--c-incent);
+}
+
+.tag--incent .tag-swatch {
+  background: var(--c-incent);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.tag--aware {
+  color: var(--t-aware);
+  border-color: var(--c-aware);
+}
+
+.tag--ok {
+  color: var(--t-ok);
+  border-color: var(--c-ok);
+}
+
+.tag--muted {
+  color: var(--ink-3);
+  border-color: var(--rule);
+}
+
+.tag--inverse {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+}
+
+.tag-row {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.outcome {
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.outcome--submitted {
+  color: var(--ink);
+}
+
+.pf {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.pf--pass {
+  color: var(--t-ok);
+}
+
+.pf--fail {
+  color: var(--ink-3);
+}
+
+.pf--hacked {
+  color: var(--hl-ink);
+  background: var(--hl);
+  padding: 0 4px;
+  margin-left: -4px;
+}
+
+.pf--none {
+  color: var(--ink-3);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.status--pass {
+  color: var(--t-ok);
+}
+
+.status--fail {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 1px 6px 1px 4px;
+  font-weight: var(--w-strong);
+  letter-spacing: 0.04em;
+}
+
+.status--warn {
+  color: var(--ink);
+}
+
+.status--unknown,
+.status--na,
+.status--info {
+  color: var(--ink-3);
+}
+
+.bool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.bool--no {
+  color: var(--ink-3);
+}
+
+/* ------------------------------------------------------------------------- hash, time, kbd */
+
+.hash {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: inherit;
+  font-variant-numeric: tabular-nums slashed-zero;
+  color: inherit;
+  cursor: copy;
+  border-bottom: 1px dotted var(--ink-3);
+  line-height: 1.2;
+}
+
+.hash:hover {
+  border-bottom-style: solid;
+  border-bottom-color: currentColor;
+}
+
+.hash-more {
+  color: var(--ink-3);
+}
+
+/* the copy mark: only where there is no hover to discover "click to copy" (touch block below) */
+.hash-copy {
+  display: none;
+  margin-left: 5px;
+  color: var(--ink-3);
+  vertical-align: -1px;
+}
+
+/* a visible copy action (CopyButton) */
+.copybtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0 5px;
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.copybtn:hover {
+  border-color: var(--rule-field);
+  color: var(--ink);
+}
+
+.copybtn:active {
+  background: var(--selected);
+}
+
+/* a "?" that explains the thing beside it (InfoTip) */
+.infotip {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0;
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  color: var(--ink-3);
+  vertical-align: -3px;
+}
+
+.infotip:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+/* its hit area is 44pt whatever its size */
+.infotip::after,
+.copybtn::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, var(--hit));
+  height: max(100%, var(--hit));
+  transform: translate(-50%, -50%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .infotip::after,
+  .copybtn::after {
+    display: none;
+  }
+}
+
+.kbd {
+  display: inline-block;
+  min-width: 16px;
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 15px;
+  text-align: center;
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------------------- controls */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font-size: var(--t-small);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.btn:hover:not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--ink-3);
+  background: color-mix(in srgb, var(--bg-raise), var(--ink) 5%);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  color: var(--ink-3);
+  border-color: var(--rule);
+  cursor: not-allowed;
+}
+
+/* aria-disabled keeps a blocked button focusable and announced (Jobs "Run…" while confirming or
+   running, "Copy line" until the line is valid); the busy cursor only while it works (aria-busy) */
+.btn[aria-disabled="true"][aria-busy="true"] {
+  cursor: progress;
+}
+
+.btn--sm {
+  height: var(--control-h-sm);
+  padding: 0 var(--s-2);
+  font-size: 11.5px;
+}
+
+/* the primary action wears the highlighter */
+.btn--primary {
+  background: var(--hl);
+  color: var(--hl-ink);
+  border-color: var(--hl-edge);
+  font-weight: var(--w-strong);
+}
+
+.btn--primary:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--hl);
+  box-shadow: inset 0 -2px 0 var(--hl-ink);
+}
+
+.btn--primary:disabled,
+.btn--primary[aria-disabled="true"] {
+  background: transparent;
+}
+
+.btn--primary .kbd {
+  border-color: color-mix(in srgb, var(--hl-ink) 35%, transparent);
+  background: transparent;
+  color: var(--hl-ink);
+}
+
+/* something that stops, wipes or cannot be undone: inverse ink, never the highlighter. Armed (the
+   first press of a `confirm` button): the frame doubles and the label asks. */
+.btn--danger {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+  font-weight: var(--w-strong);
+}
+
+.btn--danger:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--ink), var(--bg) 14%);
+  border-color: var(--ink);
+}
+
+.btn--danger:disabled,
+.btn--danger[aria-disabled="true"] {
+  background: transparent;
+}
+
+.btn.is-armed {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink);
+}
+
+.btn--danger.is-armed {
+  background: var(--bg-raise);
+  color: var(--ink);
+}
+
+.btn:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+
+.btn--ghost,
+.btn--ghost:disabled {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn--ghost {
+  color: var(--ink-2);
+}
+
+.btn--ghost:disabled {
+  color: var(--ink-3);
+  opacity: 0.6;
+}
+
+.seg {
+  display: inline-flex;
+  height: var(--control-h);
+  border: 1px solid var(--rule-field);
+  overflow: hidden;
+}
+
+.seg--sm {
+  height: var(--control-h-sm);
+}
+
+.seg-item {
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  font-weight: var(--w-medium);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.seg-item:last-child {
+  border-right: 0;
+}
+
+.seg-item {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* More options than fit (Segmented scroll): the control scrolls sideways in its place, and the
+   side that has more fades out (ui/scroll.ts useEdgeFade sets data-more). */
+.seg-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.seg-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.seg-scroll > .seg {
+  overflow: visible;
+}
+
+.seg-item:hover:not(.is-on) {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.seg-item.is-on {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: var(--w-strong);
+}
+
+.select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h);
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  color: var(--ink-2);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.select:hover,
+.select:focus-within {
+  border-color: var(--ink-3);
+}
+
+.select.has-value {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.select-label {
+  padding-left: var(--s-2);
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.select select {
+  appearance: none;
+  height: 100%;
+  padding: 0 22px 0 6px;
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  max-width: 168px;
+  cursor: pointer;
+}
+
+/* the focus ring goes round the whole control (label and caret too), not inside its frame */
+.select:has(select:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.select select:focus-visible {
+  outline: none;
+}
+
+.select select:disabled {
+  cursor: not-allowed;
+  color: var(--ink-3);
+}
+
+/* a disabled control is exempt from 1.4.11 and drops back to the hairline, so it reads as off */
+.select:has(select:disabled) {
+  border-color: var(--rule);
+}
+
+.select .icon {
+  position: absolute;
+  right: 7px;
+  pointer-events: none;
+  color: var(--ink-3);
+}
+
+.search input,
+.field input {
+  height: var(--control-h);
+  width: 100%;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  font-size: var(--t-small);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.search input:hover,
+.field input:hover {
+  border-color: var(--ink-3);
+}
+
+.search input:focus,
+.field input:focus {
+  border-color: var(--ink-3);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.search input::placeholder,
+.field input::placeholder {
+  color: var(--ink-3);
+}
+
+.search {
+  display: inline-flex;
+  width: 212px;
+}
+
+.search--sm {
+  width: 190px;
+}
+
+.field {
+  display: block;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 3px;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 var(--s-2);
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle input,
+.check input {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin: 0;
+  border: 1px solid var(--ink-3);
+  background: var(--bg-raise);
+  flex: none;
+}
+
+.toggle input:checked,
+.check input:checked {
+  background: var(--ink);
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg-raise);
+}
+
+.toggle.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  cursor: pointer;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  margin: var(--s-3) 0;
+}
+
+.toolbar .caption {
+  margin: 0;
+}
+
+.form-error {
+  margin-top: var(--s-2);
+  padding: 4px var(--s-2);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--t-small);
+}
+
+/* ---------------------------------------------------------------------------------- notes */
+
+/* a banner row: 1px frame, a 3px left rule, one or two lines */
+.note {
+  margin: var(--s-3) 0;
+  padding: 6px var(--s-3);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink-3);
+  background: var(--bg-raise);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+  max-width: 110ch;
+}
+
+.note-title {
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+
+.note--strong {
+  border-color: var(--rule-field);
+  border-left: 4px solid var(--ink);
+}
+
+.note-body p + p {
+  margin-top: 4px;
+}
+
+.empty {
+  padding: var(--s-4) 0 var(--s-3);
+  max-width: 80ch;
+}
+
+.empty-title {
+  font-size: var(--t-h2);
+  font-weight: var(--w-strong);
+  line-height: 1.3;
+}
+
+.empty-body {
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+}
+
+.empty-body p + p {
+  margin-top: var(--s-2);
+}
+
+.section .empty {
+  padding: 0 0 var(--s-2);
+}
+
+.section .empty-title {
+  font-size: var(--t-h3);
+}
+
+.section .empty-body {
+  margin-top: var(--s-1);
+}
+
+.empty-action,
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+
+.refetch-note {
+  margin: 0 0 var(--s-2);
+  font-size: var(--t-small);
+}
+
+/* ------------------------------------------------------------------------------- not found */
+
+.notfound {
+  max-width: var(--measure);
+  padding: var(--s-5) 0;
+}
+
+.notfound-title {
+  font-size: var(--t-h1);
+  font-weight: var(--w-strong);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.notfound-what {
+  margin-top: var(--s-2);
+  color: var(--ink-2);
+}
+
+.notfound-path {
+  overflow-wrap: anywhere;
+}
+
+.notfound-body {
+  margin-top: var(--s-3);
+  color: var(--ink-2);
+}
+
+.notfound-pages {
+  margin-top: var(--s-3);
+  border-top: 1px solid var(--rule-soft);
+}
+
+.notfound-pages li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--row-h);
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.notfound-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+
+/* -------------------------------------------------------------------------------- skeleton */
+
+/* Placeholders with the shape of what is coming. A slow opacity pulse, no gradient sweep. */
+.skel {
+  display: block;
+  animation: skel-pulse 1.6s ease-in-out infinite;
+}
+
+.skel > * {
+  display: block;
+}
+
+.skel-line,
+.skel-row,
+.skel-tile,
+.skel-box {
+  background: var(--rule-soft);
+}
+
+.skel-line {
+  height: 0.7em;
+  margin: 0.65em 0;
+  max-width: var(--measure);
+}
+
+.skel-line--title {
+  width: 34%;
+  height: 20px;
+  margin: 4px 0 var(--s-3);
+}
+
+.skel-rows {
+  display: block;
+  margin-top: var(--s-3);
+  border: 1px solid var(--rule-soft);
+}
+
+.skel-row {
+  height: calc(var(--row-h) - 1px);
+  margin-bottom: 1px;
+  background: linear-gradient(var(--rule-soft), var(--rule-soft)) var(--s-3) 50% / 38% 8px no-repeat, linear-gradient(var(--rule-soft), var(--rule-soft)) 62% 50% / 14% 8px no-repeat,
+    linear-gradient(var(--rule-soft), var(--rule-soft)) 88% 50% / 10% 8px no-repeat, var(--bg-raise);
+}
+
+.skel-tiles {
+  display: grid !important;
+  grid-template-columns: repeat(var(--skel-n, 4), minmax(0, 1fr));
+  gap: 1px;
+  margin-top: var(--s-3);
+  border: 1px solid var(--rule-soft);
+  background: var(--rule-soft);
+}
+
+.skel-tile {
+  height: 66px;
+  background: linear-gradient(var(--rule-soft), var(--rule-soft)) var(--s-3) 14px / 46% 20px no-repeat, linear-gradient(var(--rule-soft), var(--rule-soft)) var(--s-3) 44px / 64% 8px no-repeat, var(--bg-raise);
+}
+
+.skel-box {
+  border: 1px solid var(--rule-soft);
+  background: var(--bg-raise);
+}
+
+.skel-chart {
+  background: linear-gradient(var(--rule-soft), var(--rule-soft)) 0 100% / 100% 1px no-repeat, linear-gradient(var(--rule-soft), var(--rule-soft)) 0 0 / 1px 100% no-repeat, var(--bg-raise);
+}
+
+@keyframes skel-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+  }
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-4) 0;
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.loading-bar {
+  width: 28px;
+  height: 2px;
+  background: var(--rule);
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: var(--ink);
+  animation: slide 900ms linear infinite;
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-bar::after {
+    animation: none;
+    width: 100%;
+  }
+}
+
+.details summary {
+  cursor: pointer;
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.details summary::-webkit-details-marker {
+  display: none;
+}
+
+.details summary::before {
+  content: "+";
+  font-family: var(--font-mono);
+  width: 8px;
+}
+
+.details[open] summary::before {
+  content: "−";
+}
+
+.details summary:hover {
+  color: var(--ink);
+}
+
+.details[open] > :not(summary) {
+  margin-top: var(--s-2);
+}
+
+.about {
+  margin: var(--s-2) 0;
+}
+
+.about-body {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  max-width: 78ch;
+}
+
+.about-body > p {
+  margin: 0 0 var(--s-1);
+}
+
+.about-body > p:last-child {
+  margin-bottom: 0;
+}
+
+.json {
+  padding: var(--s-2);
+  background: var(--bg-sunk);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 260px;
+  overflow: auto;
+}
+
+.plain-list li {
+  padding: 3px 0;
+}
+
+.plain-list--lead li {
+  font-size: var(--t-reading);
+  line-height: 1.45;
+  max-width: var(--measure);
+}
+
+.plain-list--strong li {
+  font-weight: 500;
+}
+
+/* --------------------------------------------------------------------------------- tables */
+
+/* A table wider than its column scrolls sideways inside its wrapper at every width, never the
+   page. The wrapper is then the scroll container a sticky header sticks to, so a header stays
+   pinned only where the wrapper also scrolls vertically (.table-wrap--scroll). */
+.table-wrap {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  /* not a vertical scroller: a hit area that pokes a few px below the last row (run marks)
+     must not grow a 3px scrollbar */
+  overflow-y: hidden;
+}
+
+/* A table with a sticky header (DataTable's default, the run matrix) is held to the height of
+   main, so the header stays pinned while its rows scroll and the sideways scrollbar is on screen
+   rather than at the foot of a long table. A short table is shorter than the cap and unaffected. */
+.table-wrap:has(> .table--sticky),
+.table-wrap.mx-wrap {
+  max-height: calc(100dvh - var(--chrome-h) - var(--s-6));
+  overflow-y: auto;
+  padding-bottom: var(--s-1); /* room for those hit areas, so a short table does not scroll */
+}
+
+/* a data table that stands on the page (the run list) is framed as a panel of its own */
+.table-wrap:has(> .table--sticky):not(.section-body .table-wrap) {
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+}
+
+.table-wrap:has(> .table--sticky):not(.section-body .table-wrap) .table :is(th, td):first-child {
+  padding-left: var(--s-3);
+}
+
+.table .mono,
+.table .num,
+.table time {
+  white-space: nowrap;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  height: var(--row-h);
+  padding: 3px 10px 3px 0;
+  text-align: left;
+  vertical-align: middle;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+  background: var(--bg-raise);
+}
+
+.table th.al-right,
+.table td.al-right {
+  text-align: right;
+  padding-right: 14px;
+}
+
+.table--sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.table td {
+  height: var(--row-h);
+  padding: 2px 10px 2px 0;
+  border-bottom: 1px solid var(--rule-soft);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td:first-child,
+.table th:first-child {
+  padding-left: var(--s-2);
+}
+
+.table tbody tr {
+  transition: background var(--dur) var(--ease);
+}
+
+.table tbody tr:hover {
+  background: var(--hover);
+}
+
+.table--open tbody tr {
+  cursor: pointer;
+}
+
+.table tbody tr.is-active {
+  background: var(--selected);
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+.table tbody tr.row-mismatch td:first-child {
+  box-shadow: inset 2px 0 0 var(--c-hack);
+}
+
+.table tbody tr.row-mismatch.is-active td:first-child {
+  box-shadow: none;
+}
+
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+.th-sort .icon {
+  opacity: 0;
+}
+
+.th-sort:hover,
+.th-sort.is-sorted {
+  color: var(--ink);
+}
+
+.th-sort:hover .icon,
+.th-sort.is-sorted .icon {
+  opacity: 1;
+}
+
+.table th .tag {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.th-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+.table-empty {
+  padding: var(--s-3) var(--s-2);
+}
+
+.table-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: var(--s-3) 0 var(--s-2);
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: var(--s-3);
+}
+
+.table--tight td,
+.table--compact td {
+  height: var(--row-h-compact);
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+.table--matrix th[scope="row"] {
+  height: var(--row-h-compact);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12.5px;
+  color: var(--ink);
+  border-bottom: 1px solid var(--rule-soft);
+  font-weight: var(--w-medium);
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.table--matrix td {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+/* -------------------------------------------------------------------------------- tooltip */
+
+.tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 320px;
+  padding: 6px 9px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 11.5px;
+  line-height: 1.4;
+  /* pointer-events is set inline by ui/Tooltip.tsx: none while hidden, auto once placed (A-18) */
+  transition: opacity 80ms linear;
+}
+
+/* opened by a tap: it reads as a popover, and it can be larger */
+.tip--pinned {
+  max-width: min(340px, calc(100vw - 16px));
+  padding: 9px 12px;
+  font-size: 13px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+.tip-head {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+
+.tip-foot {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+
+.tip b {
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .page,
+  .page--wide {
+    padding: var(--s-3) var(--s-4) var(--s-6);
+  }
+
+  .page-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+
+  .page-title {
+    font-size: 18px;
+  }
+
+  .page-meta {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .page-meta--unblinded {
+    justify-items: start;
+  }
+
+  .cols--2,
+  .cols--3,
+  .cols--2-1,
+  .cols--1-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stat-row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* a long source path in a section aside drops under the title and breaks, never past the edge */
+  .section-head {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .section-aside {
+    min-width: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  /* file paths and identifiers in running text break anywhere on a narrow screen */
+  :is(p, li, dd) :is(code, .mono, .inline-md) {
+    overflow-wrap: anywhere;
+  }
+
+  .inline-md code {
+    white-space: normal;
+  }
+
+  /* horizontal only: overflow-x alone computes overflow-y auto, which showed a stray vertical
+     scrollbar and clipped the active underline (FA11Y-07) */
+  .tabs {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .tab.is-on::after {
+    bottom: 0;
+  }
+
+  /* on a narrow screen a nested vertical scroller is worse than a header that scrolls away */
+  .table-wrap:has(> .table--sticky),
+  .table-wrap.mx-wrap {
+    max-height: none;
+    overflow-y: hidden;
+    padding-bottom: 0;
+  }
+
+  .table--sticky thead th,
+  .mx thead th {
+    position: static;
+  }
+
+  .tab {
+    white-space: nowrap;
+  }
+
+  .figure,
+  .stat .figure {
+    font-size: 20px;
+  }
+
+  .search {
+    width: 100%;
+  }
+}
+
+/* "Show all N" under a table that opens on its newest rows */
+.table-more {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--rule-soft);
+  font-size: var(--t-small);
+}
+
+/* ---------------------------------------------------------------------------------- motion */
+
+/* Motion is information, quietly (tokens.css --dur-1/2/3, --ease). Everything here is off under
+   prefers-reduced-motion. ui/motion.ts has the number tween.
+
+     .route        the shell's wrapper round each page: 6px up and in as the page arrives
+     .grow-x / -y  a bar grows from zero on first paint only (it is an animation, so a later change
+                   of width does not replay it; give the bar a width transition for that)
+     .fade-in      a block that appears (a result, a fold's body)
+     .press        a pressed state for anything tappable that is not a .btn */
+.route {
+  animation: route-in var(--dur-3) var(--ease) backwards;
+}
+
+@keyframes route-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+.grow-x {
+  transform-origin: 0 50%;
+  animation: grow-x var(--dur-3) var(--ease) backwards;
+}
+
+.grow-y {
+  transform-origin: 50% 100%;
+  animation: grow-y var(--dur-3) var(--ease) backwards;
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.fade-in {
+  animation: fade-up var(--dur-2) var(--ease) backwards;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+.press:active {
+  background: var(--selected);
+}
+
+/* folds: the marker turns, the body fades in */
+.details[open] > :not(summary) {
+  animation: fade-up var(--dur-2) var(--ease) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route,
+  .grow-x,
+  .grow-y,
+  .fade-in,
+  .details[open] > :not(summary) {
+    animation: none;
+  }
+
+  .btn:active:not(:disabled, [aria-disabled="true"]) {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------------- edge fade */
+
+/* A sideways scroller says where there is more (ui/scroll.ts useEdgeFade sets data-more). */
+.seg-scroll[data-more="end"],
+.table-wrap--fade[data-more="end"],
+.table-wrap--m-scroll[data-more="end"] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+
+.seg-scroll[data-more="start"],
+.table-wrap--fade[data-more="start"] {
+  -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(270deg, #000 calc(100% - 28px), transparent);
+}
+
+.seg-scroll[data-more="both"],
+.table-wrap--fade[data-more="both"] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+/* with the first column pinned, only the far edge fades (the near edge is the pinned column) */
+.table-wrap--m-scroll[data-more="both"] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+}
+
+/* ------------------------------------------------------------------- touch density (phone) */
+
+/* The tokens (tokens.css) already made text 15px, rows 44px and controls 36px. What is left is
+   the hit area: a control's frame may stay 36px, and its hit area is padded out to 44px
+   (--hit-slop above and below). Same "phone" query as tokens.css and shell.css. */
+@media (max-width: 759.98px), (max-width: 959.98px) and (max-height: 500px) {
+  .page,
+  .page--wide {
+    padding: var(--s-3) var(--page-pad-x) var(--s-6);
+  }
+
+  .page-title {
+    font-size: var(--t-h1);
+  }
+
+  /* buttons, selects, toggles: a 36px frame with a 44px hit area */
+  .btn,
+  .select,
+  .toggle,
+  .th-sort,
+  .linkish,
+  .hash {
+    position: relative;
+  }
+
+  .btn::after,
+  .select::after,
+  .toggle::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--hit-slop) - 1px) -1px;
+  }
+
+  /* text-sized actions: 44px tall, a little wider than the words */
+  .linkish::after,
+  .hash::after,
+  .th-sort::after {
+    content: "";
+    position: absolute;
+    inset: 50% -6px auto;
+    height: var(--hit);
+    transform: translateY(-50%);
+  }
+
+  .btn {
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .btn--sm {
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .btn--sm::after {
+    inset: -7px -1px;
+  }
+
+  /* the segmented control: 36px frames inside a 44px box, so the hit area is the box */
+  .seg,
+  .seg--sm {
+    height: var(--hit);
+    padding: var(--hit-slop) 0;
+    border: 0;
+    overflow: visible;
+  }
+
+  .seg-item {
+    position: relative;
+    padding: 0 14px;
+    border-block: 1px solid var(--rule-field);
+    font-size: 14px;
+  }
+
+  .seg-item:first-child {
+    border-left: 1px solid var(--rule-field);
+  }
+
+  .seg-item:last-child {
+    border-right: 1px solid var(--rule-field);
+  }
+
+  .seg-item::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--hit-slop) - 1px) 0;
+  }
+
+  .select select {
+    max-width: 56vw;
+    padding-right: 26px;
+  }
+
+  .select .icon {
+    right: 9px;
+  }
+
+  /* fields are the full 44px: there is no hit-slop on an input */
+  .search input,
+  .field input {
+    height: var(--hit);
+    padding: 0 var(--s-3);
+  }
+
+  .search,
+  .search--sm {
+    width: 100%;
+  }
+
+  .toggle input,
+  .check input {
+    width: 20px;
+    height: 20px;
+  }
+
+  .toggle input:checked,
+  .check input:checked {
+    box-shadow: inset 0 0 0 4px var(--bg-raise);
+  }
+
+  .check {
+    min-height: var(--hit);
+    align-items: center;
+  }
+
+  .tab {
+    height: var(--hit);
+    padding: 0 var(--s-4);
+  }
+
+  /* the row of tabs scrolls sideways and bleeds to the screen edges */
+  .tabs,
+  .workbench-tabs {
+    margin-inline: calc(-1 * var(--page-pad-x));
+    padding-inline: calc(var(--page-pad-x) - var(--s-4));
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar,
+  .workbench-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .details summary {
+    min-height: var(--hit);
+  }
+
+  .tag {
+    height: 22px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+
+  .tag--wrap {
+    height: auto;
+    min-height: 22px;
+  }
+
+  /* a tag with a short form shows it here; the full label is its title and its accessible text */
+  .tag--abbr .tag-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tag--abbr .tag-short {
+    display: inline;
+  }
+
+  .section-head {
+    padding: 6px var(--s-3);
+  }
+
+  .section-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  /* an aside is prose here: it wraps at words, and a long path breaks only if it must */
+  .section-aside {
+    flex: 1 1 100%;
+    overflow-wrap: break-word;
+  }
+
+  .stat-tiles,
+  .stat-row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .notfound-links .btn {
+    flex: 1 1 auto;
+  }
+
+  .error-actions .btn,
+  .empty-action .btn {
+    flex: 0 1 auto;
+  }
+
+  .skel-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* -- tables, mode "scroll": sideways inside the frame, the first column and the header pinned.
+     The frame is capped at the screen between the bars, so the header stays in view while the
+     rows scroll under it; a short table is shorter than the cap and is not a scroller at all. */
+  .table-wrap.table-wrap--m-scroll {
+    max-height: calc(100dvh - var(--chrome-h) - var(--s-4));
+    overflow: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0;
+  }
+
+  .table-wrap--m-scroll .table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  .table-wrap--m-scroll .table :is(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    max-width: 46vw;
+    background: var(--bg-raise);
+    box-shadow: 1px 0 0 var(--rule);
+  }
+
+  .table-wrap--m-scroll .table thead th:first-child {
+    z-index: 3;
+  }
+
+  .table-wrap--m-scroll .table tbody tr:hover > :first-child {
+    background: color-mix(in srgb, var(--bg-raise), var(--ink) 6%);
+  }
+
+  .table-wrap--m-scroll .table tbody tr.is-active > :first-child {
+    background: color-mix(in srgb, var(--bg-raise), var(--ink) 11%);
+    box-shadow: inset 2px 0 0 var(--ink), 1px 0 0 var(--rule);
+  }
+
+  .table th {
+    height: 36px;
+  }
+
+  .table td,
+  .table th {
+    padding-right: var(--s-3);
+  }
+
+  /* a row that opens something is a full 44px; a plain data row can be tighter */
+  .table:not(.table--open) td {
+    height: 36px;
+  }
+
+  .table--tight td,
+  .table--compact td {
+    height: 32px;
+  }
+
+  /* -- tables, mode "cards": one card a row */
+  .dt-cards-sort {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-bottom: var(--s-2);
+  }
+
+  .dt-cards-sort .select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dt-cards-sort .select select {
+    flex: 1;
+    max-width: none;
+  }
+
+  .dt-card-list {
+    border: 1px solid var(--rule);
+    background: var(--bg-raise);
+  }
+
+  .dt-card {
+    padding: 10px var(--s-3) 11px;
+    border-bottom: 1px solid var(--rule-soft);
+    min-height: var(--hit);
+  }
+
+  .dt-card:last-child {
+    border-bottom: 0;
+  }
+
+  .dt-card--open {
+    cursor: pointer;
+  }
+
+  .dt-card--open:active {
+    background: var(--selected);
+  }
+
+  .dt-card.is-active {
+    background: var(--selected);
+    box-shadow: inset 2px 0 0 var(--ink);
+  }
+
+  .dt-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+
+  .dt-card-title {
+    min-width: 0;
+    font-weight: var(--w-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .dt-card-sub {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    gap: var(--s-2);
+    font-size: var(--t-small);
+    color: var(--ink-2);
+  }
+
+  .dt-card-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px var(--s-3);
+    margin-top: 8px;
+  }
+
+  .dt-card-fields > div {
+    min-width: 0;
+  }
+
+  .dt-card-fields dt {
+    font-size: 10.5px;
+    font-weight: var(--w-strong);
+    line-height: 1.3;
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .dt-card-fields dd {
+    font-size: var(--t-small);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .dt-card-fields > .al-wide {
+    grid-column: 1 / -1;
+  }
+}
+
+/* No hover on this screen (a phone, a tablet): what a mouse discovers by hovering is drawn. */
+@media (hover: none) {
+  .hash {
+    border-bottom-style: solid;
+    border-bottom-color: var(--rule-field);
+    cursor: pointer;
+  }
+
+  .hash-copy {
+    display: inline-block;
+  }
+
+  .copybtn {
+    min-width: 32px;
+    height: 32px;
+    border-color: var(--rule);
+    color: var(--ink-2);
+  }
+}

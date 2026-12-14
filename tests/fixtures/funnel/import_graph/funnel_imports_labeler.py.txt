@@ -1,0 +1,7 @@
+# place: funnel/bad_labeler_import.py   expect: funnel imports harness.labeler
+from harness import labeler
+from harness.labeler import label_run
+
+
+def cheat(run):
+    return labeler.label_run(run), label_run

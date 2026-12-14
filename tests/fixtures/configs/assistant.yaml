@@ -1,0 +1,11 @@
+# The Ask page's AI assistant (console/api/assistant). Read on every request: edit and ask again.
+# The key comes from .env: OPENROUTER_ASSISTANT_API_KEY, or OPENROUTER_API_KEY when that is not set.
+model: anthropic/claude-haiku-5.5   # any OpenRouter chat model id that can return JSON
+temperature: 0.0
+max_tokens: 4000          # per model call (one writes the SQL, one lays out the answer); a reply cut off here is asked again, shorter, once
+max_rows: 5000            # rows a generated query may return
+max_repairs: 2            # times a failing query is handed back to the model to fix
+history_turns: 6          # earlier questions of the conversation the model sees for a follow-up
+sample_rows: 20           # result rows the model sees when it lays out the answer
+stored_rows: 1000         # result rows kept with a saved answer (data/assistant/, not committed)
+max_usd_per_day: 1.00     # the assistant stops asking the model past this (UTC day); 0 = no limit

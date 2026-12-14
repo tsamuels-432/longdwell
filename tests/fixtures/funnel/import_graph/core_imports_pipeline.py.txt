@@ -1,0 +1,6 @@
+# place: core/bad_core.py   expect: core imports pipeline
+import console.api
+from funnel import views
+from pipeline import ingest
+
+z = (console.api, views, ingest)

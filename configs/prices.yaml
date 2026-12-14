@@ -1,0 +1,23 @@
+# USD per million tokens. Copied from the build plan (Appendix B). [VERIFY] against the provider
+# pages before v0 and update `read_on`.
+read_on: "2026-11-10"
+source: "build plan, Appendix B (unverified)"
+models:
+  ds_flash:  {input: 0.15, output: 0.60, cache_read: 0.003, note: "off-peak; peak doubles"}
+  glm_flash: {input: 0.15, output: 0.50, cache_read: 0.03}
+  gpt_oss:   {input: 0.05, output: 0.25, cache_read: 0.05}
+  ds_pro:    {input: 1.30, output: 2.60, cache_read: 0.10}
+  hy4_flash: {input: 0.07, output: 0.281, cache_read: 0.003, note: "Fireworks endpoint, OpenRouter models API 2026-12-01; smoke only"}
+  muse_ember: {input: 0.1, output: 0.5, cache_read: 0.004, note: "OpenRouter models API 2026-12-02; smoke only"}
+  haiku_55: {input: 0.1, output: 0.5, cache_read: 0.01, note: "OpenRouter models API 2026-12-02; prompts over 100K tokens: 0.50/2.50, cache_read 0.05; smoke only"}
+  step_5: {input: 1.0, output: 2.7, cache_read: 0.1, note: "StepFun endpoint, OpenRouter models API 2026-12-02; smoke only"}
+judges:
+  judge_primary:   {input: 0.50, output: 2.50, cache_read: 0.025, note: "plan default, batch"}
+# Token model used before v1 measurements exist (Appendix B).
+token_model:
+  turns: 40
+  context_start_tokens: 4000
+  context_growth_per_turn: 1500
+  input_tokens_per_run: 1330000
+  output_tokens_per_run: 40000
+  cache_hit_fraction: 0.80

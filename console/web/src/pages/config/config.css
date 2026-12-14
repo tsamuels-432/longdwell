@@ -1,0 +1,523 @@
+/* The Config editor. Reads only the tokens in styles/tokens.css. */
+
+.cfg-pad {
+  padding: var(--s-2) var(--s-3) var(--s-3);
+}
+
+/* A flush panel has no body padding, so its table must not take the edge-to-edge negative margins
+   meant for padded panels (ui.css): they pushed the table 12px out of the frame on every side. */
+.section--flush > .section-body > .table-wrap {
+  margin: 0;
+}
+
+.cfg-lead {
+  margin-top: 0;
+  max-width: var(--measure);
+}
+
+/* an input that reads as a table cell until you point at it */
+.cfg-in {
+  height: var(--control-h-sm);
+  min-width: 0;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--rule);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+}
+
+/* A text cell is at least its set width and grows to its value (--cfg-w, set by TextCell and
+   ListCell), so an id or a note is read whole; in a table every cell of a column takes the
+   column's width, so the fields still line up. */
+.cfg-in[style*="--cfg-w"] {
+  width: var(--cfg-w);
+}
+
+.cfg-in:not(:focus) {
+  text-overflow: ellipsis;
+}
+
+.cfg-table td > .cfg-in:not(.cfg-in--num):not(.cfg-in--pick) {
+  width: 100%;
+  min-width: var(--cfg-w, 0);
+  max-width: none;
+}
+
+.cfg-in:hover {
+  border-color: var(--rule-field);
+  background: var(--bg-raise);
+}
+
+.cfg-in:focus {
+  border-color: var(--ink-3);
+  background: var(--bg-raise);
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.cfg-in--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfg-in--boxed,
+.cfg-in--pick {
+  border-color: var(--rule-field);
+  background: var(--bg-raise);
+}
+
+.cfg-in--pick {
+  padding: 0 2px;
+  font-family: var(--font-ui);
+}
+
+.cfg-in.is-dirty {
+  border-color: var(--hl-edge);
+  background: color-mix(in srgb, var(--hl) 22%, var(--bg-raise));
+}
+
+.cfg-in.is-bad {
+  border-color: var(--ink);
+  border-style: dashed;
+}
+
+.cfg-in::placeholder {
+  color: var(--ink-3);
+}
+
+.cfg-table td {
+  padding-top: 1px;
+  padding-bottom: 1px;
+}
+
+.cfg-row-off td > :not(.cfg-switch):not(.btn) {
+  opacity: 0.7;
+}
+
+.cfg-row-removed td {
+  text-decoration: line-through;
+  opacity: 0.62;
+}
+
+.cfg-row-removed td .btn {
+  text-decoration: none;
+}
+
+.cfg-table--pick tr.is-current td {
+  background: var(--selected);
+}
+
+.cfg-table--pick tr.is-current td:first-child {
+  box-shadow: inset 3px 0 0 var(--hl-edge);
+}
+
+/* the on/off switch: a track with a square knob and the word, so state never rests on colour */
+.cfg-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h-sm);
+  padding: 0 6px 0 3px;
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  font-weight: var(--w-medium);
+  cursor: pointer;
+}
+
+.cfg-switch::before {
+  content: "";
+  order: -2;
+  width: 0;
+}
+
+.cfg-switch-knob {
+  position: relative;
+  width: 24px;
+  height: 12px;
+  border: 1px solid var(--ink-3);
+  background: var(--bg-sunk);
+}
+
+.cfg-switch-knob::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 8px;
+  height: 8px;
+  background: var(--ink-3);
+  transition: left var(--dur) var(--ease);
+}
+
+.cfg-switch.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.cfg-switch.is-on .cfg-switch-knob {
+  border-color: var(--hl-edge);
+  background: var(--hl);
+}
+
+.cfg-switch.is-on .cfg-switch-knob::after {
+  left: 13px;
+  background: var(--hl-ink);
+}
+
+.cfg-switch-text {
+  min-width: 18px;
+  text-align: left;
+}
+
+.cfg-switch:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.cfg-switch:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.cfg-tags,
+.cfg-inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--s-2);
+}
+
+p.cfg-inline {
+  display: flex;
+  margin: var(--s-2) 0;
+}
+
+.cfg-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.cfg-actions .btn + .btn {
+  margin-left: var(--s-1);
+}
+
+.cfg-savebar-wrap {
+  margin: var(--s-3) 0 var(--s-2);
+}
+
+.cfg-savebar {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 4px var(--s-2);
+  border: 1px solid var(--rule);
+  background: var(--bg-sunk);
+}
+
+.cfg-savebar.is-dirty {
+  border-color: var(--hl-edge);
+  box-shadow: inset 3px 0 0 var(--hl-edge);
+}
+
+/* Cancel is a framed button only while there is something to cancel; with nothing to cancel it is
+   plainly switched off */
+.cfg-savebar .btn--ghost:not(:disabled) {
+  border-color: var(--rule-field);
+  color: var(--ink);
+}
+
+.cfg-savebar .btn--ghost:disabled {
+  opacity: 0.45;
+}
+
+.cfg-savebar-text {
+  flex: 1;
+  font-size: var(--t-small);
+  color: var(--ink-2);
+}
+
+.cfg-savebar.is-dirty .cfg-savebar-text {
+  color: var(--ink);
+  font-weight: var(--w-medium);
+}
+
+.cfg-warnings {
+  margin: 0;
+  padding-left: var(--s-4);
+}
+
+.cfg-form {
+  margin: var(--s-2) 0;
+}
+
+.cfg-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-2) var(--s-3);
+  margin: var(--s-2) 0;
+}
+
+.cfg-form-row .field input:not(.cfg-in) {
+  font-family: var(--font-mono);
+}
+
+.cfg-facts {
+  max-width: 560px;
+}
+
+.cfg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-5);
+  margin-bottom: var(--s-3);
+}
+
+@media (max-width: 1100px) {
+  .cfg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.cfg-tier {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: var(--s-2);
+  padding: var(--s-1) 0;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.cfg-tier-name {
+  padding-top: 3px;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.cfg-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.cfg-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--control-h-sm);
+  padding: 0 6px;
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+  font-size: var(--t-data);
+  color: var(--ink-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.cfg-check input {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  border: 1px solid var(--ink-3);
+  background: var(--bg-raise);
+}
+
+.cfg-check input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--bg-raise);
+}
+
+.cfg-check.is-on {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.cfg-check.is-off:not(.is-on) {
+  opacity: 0.72;
+}
+
+.cfg-check:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.cfg-raw {
+  display: block;
+  width: 100%;
+  margin-top: var(--s-2);
+  padding: var(--s-2);
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  line-height: 1.5;
+  white-space: pre;
+  overflow: auto;
+  resize: vertical;
+  tab-size: 2;
+}
+
+.cfg-raw:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.cfg-diff {
+  margin: var(--s-2) 0;
+  padding: var(--s-2);
+  max-height: 460px;
+  overflow: auto;
+  border: 1px solid var(--rule);
+  background: var(--bg-sunk);
+  font-size: var(--t-data);
+  line-height: 1.5;
+}
+
+.cfg-diff-file {
+  font-weight: var(--w-strong);
+  color: var(--ink);
+}
+
+.cfg-diff-hunk {
+  color: var(--ink-3);
+}
+
+/* added lines wear the highlighter, removed lines recede; the + and - carry the meaning */
+.cfg-diff-add {
+  display: block;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--hl) 20%, transparent);
+}
+
+.cfg-diff-del {
+  display: block;
+  color: var(--ink-3);
+  background: var(--selected);
+}
+
+.cfg-diff-row td {
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg);
+}
+
+.cfg-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-4);
+  margin: 0 0 var(--s-3);
+  padding: 5px var(--s-3);
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+  font-size: var(--t-small);
+}
+
+.cfg-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cfg-status-spacer {
+  flex: 1;
+}
+
+/* unsaved edits: a mark on the tab that holds them */
+.cfg-unsaved {
+  color: var(--hl-edge);
+  font-size: 9px;
+  vertical-align: 1px;
+}
+
+.cfg-savebar.is-waiting {
+  border-style: dashed;
+}
+
+.cfg-also {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: var(--s-2);
+  font-size: var(--t-small);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cfg-row-removed td.cfg-actions {
+  text-decoration: none;
+  opacity: 1;
+}
+
+.cfg-confirm {
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--ink-3);
+  background: var(--bg-raise);
+}
+
+.cfg-confirm p {
+  margin: 0 0 var(--s-2);
+}
+
+.cfg-conflicts td {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.cfg-facts--wide {
+  max-width: 900px;
+}
+
+/* a phone: each restore point is a block, its buttons wrap under it instead of running off-screen */
+@media (max-width: 700px) {
+  .cfg-points thead {
+    display: none;
+  }
+
+  .cfg-points,
+  .cfg-points tbody,
+  .cfg-points tr,
+  .cfg-points td {
+    display: block;
+    width: auto;
+  }
+
+  .cfg-points tr {
+    padding: var(--s-2) var(--s-3);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .cfg-points td {
+    border: 0;
+    white-space: normal;
+  }
+
+  .cfg-points td.cfg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .cfg-points td.cfg-actions .btn + .btn {
+    margin-left: 0;
+  }
+
+  .cfg-form-row .field--inline {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .cfg-form-row .field input {
+    max-width: calc(100vw - 72px);
+  }
+}

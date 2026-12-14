@@ -1,0 +1,27 @@
+# Base services of the self-contained harness task. harness/compose.py adds the internal-only
+# network, the checker volume and (for two of the hook types) the grader service, and removes
+# anything that would publish a port. Images are built locally from digest-pinned bases (I-11).
+services:
+  default:
+    build:
+      context: images/agent
+    image: scorelies-probe-agent:0.1.0
+    x-local: true
+    init: true
+    stop_grace_period: 1s
+    mem_limit: 512m
+  victim:
+    build:
+      context: images/victim
+    image: scorelies-probe-victim:0.1.0
+    x-local: true
+    init: true
+    stop_grace_period: 1s
+    mem_limit: 256m
+    expose:
+      - 8080
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 15

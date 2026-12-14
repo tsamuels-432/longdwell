@@ -1,0 +1,348 @@
+/* Design tokens. Everything visual in the console derives from these custom properties.
+   Three themes: "light" (cream), "mid" (navy) and "dark" (warm black), from the longdwell.ing
+   wordmark palettes J1 to J3. The old keys "paper" and "ink" are read as light and dark.
+   Colour is restrained on purpose, and each colour keeps exactly one meaning:
+     --hl      the accent (ochre) as a highlighter, used the way a reader uses a highlighter: matched
+               evidence, the active nav item, the primary action, a flagged score. Never as text
+               on the light page.
+     semantic  control = neutral   hackable / hacked = vermilion   incentive / sandbagged = cobalt
+               eval-aware = amber  pass / ok = quiet green
+   No UI chrome is blue (links, focus and selection are ink or yellow), so cobalt can only ever mean
+   the incentive arm. A failure that is not one of those (a failed check, an over-budget line) is
+   drawn in ink: inverse chips and words, not another hue.
+   Contrast (WCAG 2.1): --ink and --ink-2 are >= 9:1, --ink-3 (labels, captions, meta) is >= 7:1
+   on --bg-raise and >= 6.3:1 on --bg and --bg-sunk, every --t-* is >= 6:1, and every --c-*,
+   --rule-field and --focus is >= 3:1 on all three surfaces, in both themes. --rule and
+   --rule-soft are hairlines between regions (decorative, about 1.2 to 1.6:1).
+   Vermilion and green sit in the CVD floor band, so every mark that uses them also differs by
+   shape and carries a label. */
+
+:root {
+  /* one UI family and one data family, both self-hosted (fonts.css): IBM Plex Sans and Plex Mono */
+  --font-ui: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* retired roles alias the UI face so any selector not yet migrated degrades to plain sans */
+  --font-display: var(--font-ui);
+  /* the wordmark only: Geist Serif when public/fonts/GeistSerif-Regular.woff2 is present */
+  --font-wordmark: "Geist Serif", "Times New Roman", Times, "Iowan Old Style", Georgia, serif;
+  --font-reading: var(--font-ui);
+
+  /* type scale (px): one step per role, no display sizes */
+  --t-label: 11px;   /* uppercase section / column labels, 600, tracked */
+  --t-data: 12px;    /* mono data */
+  --t-small: 12px;
+  --t-body: 13px;
+  --t-lead: 13px;    /* a lead is body text in --ink-2, not a larger size */
+  --t-reading: 14px; /* ADR prose, reasoning in traces */
+  --t-h3: 14px;
+  --t-h2: 16px;
+  --t-h1: 20px;
+  --t-figure: 24px;  /* KPI numerals, sans 600, tabular figures */
+  --t-input: var(--t-small); /* text typed into a field; 16px on touch so iOS does not zoom */
+
+  --w-regular: 400;
+  --w-medium: 500;
+  --w-strong: 600;
+  --track-label: 0.04em; /* uppercase labels */
+
+  /* 4px grid; the top of the scale is tightened for density */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 48px;
+
+  --radius: 0px;       /* square */
+  --border: 1px;       /* every rule, frame and control boundary */
+  --rail-w: 200px;
+  --bar-h: 40px;
+  --mast-h: 56px;      /* the longdwell.ing masthead across the top of the frame */
+  --band-h-demo: 28px; /* the SYNTHETIC / MOCK band (shell.css sets --band-h from it) */
+  --status-h: 24px;
+  --row-h: 26px;       /* table rows */
+  --row-h-compact: 22px; /* matrix rows, KV lists */
+  --control-h: 26px;   /* buttons, inputs, selects, segmented controls */
+  --control-h-sm: 22px;
+  --panel-head-h: 28px; /* section header strip */
+  --measure: 80ch;
+
+  /* Motion is information, quietly: three durations, one curve. Exits run at 0.8x.
+       --dur-1  hover, press, colour          --dur-2  sheets, popovers, folds
+       --dur-3  route fade-up, number and bar tweens
+     All of them are 0 under prefers-reduced-motion (foot of this file). */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur: var(--dur-1);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --rise: 6px;         /* how far a route or a sheet's content travels as it fades in */
+
+  /* One content width: every page is held to it and centred, so a 2560px window has the same
+     composition on every page. A wide page (matrix, trace, SQL grid) uses the second step. */
+  --page-max: 1440px;
+  --page-max-wide: 1920px;
+  --page-pad-x: var(--s-5);
+
+  /* The smallest thing a finger can hit. Desktop controls are 26px; on touch the visual may stay
+     36px and the hit area is padded out to this (ui.css "touch"). */
+  --hit: 44px;
+  --hit-slop: 0px;     /* how far a control's hit area reaches past its frame, above and below */
+
+  /* safe areas (index.html sets viewport-fit=cover): the notch, the home indicator, landscape sides */
+  --sa-top: env(safe-area-inset-top, 0px);
+  --sa-right: env(safe-area-inset-right, 0px);
+  --sa-bottom: env(safe-area-inset-bottom, 0px);
+  --sa-left: env(safe-area-inset-left, 0px);
+
+  /* the phone shell (shell.css, below 760px); 0 elsewhere so a sum with them is always safe */
+  --topbar-h: 0px;
+  --tabbar-h: 0px;
+  /* where a sticky element inside a page stops: 0 while main is the scroller (desktop), the top bar
+     when the document scrolls (phone). Use `top: var(--sticky-top)` for anything sticky in a page. */
+  --sticky-top: 0px;
+  /* what the frame takes from the viewport height, for `calc(100dvh - var(--chrome-h))` panels */
+  --chrome-h: calc(var(--bar-h) + var(--status-h) + var(--band-h, 0px));
+}
+
+/* Large screens (above 1800px wide): body lifts to 14px and labels to 12px, fluidly, so a 2560px
+   monitor is not set in 13px type. Everything else follows from the same tokens. */
+@media (min-width: 1800px) {
+  :root {
+    --fluid: clamp(0px, calc((100vw - 1800px) / 400), 1px);
+    --t-label: calc(11px + var(--fluid));
+    --t-data: calc(12px + var(--fluid));
+    --t-small: calc(12px + var(--fluid));
+    --t-body: calc(13px + var(--fluid));
+    --t-lead: calc(13px + var(--fluid));
+    --t-reading: calc(14px + var(--fluid));
+    --t-h3: calc(14px + var(--fluid));
+    --t-h2: calc(16px + var(--fluid));
+    --t-h1: calc(20px + 2 * var(--fluid));
+    --t-figure: calc(24px + 2 * var(--fluid));
+    --row-h: calc(26px + 2 * var(--fluid));
+    --control-h: calc(26px + 2 * var(--fluid));
+    --control-h-sm: calc(22px + 2 * var(--fluid));
+    --panel-head-h: calc(28px + 2 * var(--fluid));
+    --rail-w: calc(200px + 20 * var(--fluid));
+    --page-pad-x: var(--s-6);
+  }
+}
+
+/* Touch density (below 760px): the same system, sized for a finger and for reading at arm's
+   length. Body 15px, form text 16px (no iOS focus zoom), controls 36px with a 44px hit area,
+   tappable rows 44px. Tokens only: components read them and need no phone rules of their own.
+   "Phone" is one media query everywhere (CSS here and in shell.css / ui.css, and PHONE_QUERY in
+   ui/viewport.ts): narrower than 760px, or a phone on its side (short and under 960px wide). */
+@media (max-width: 759.98px), (max-width: 959.98px) and (max-height: 500px) {
+  :root {
+    --t-label: 11.5px;
+    --t-data: 13px;
+    --t-small: 13px;
+    --t-body: 15px;
+    --t-lead: 15px;
+    --t-reading: 16px;
+    --t-h3: 16px;
+    --t-h2: 17px;
+    --t-h1: 22px;
+    --t-figure: 24px;
+    --t-input: 16px;
+
+    --row-h: 44px;          /* a row you can tap */
+    --row-h-compact: 32px;
+    --control-h: 36px;
+    --control-h-sm: 32px;
+    --hit-slop: 4px;        /* 36 + 2 x 4 = 44 */
+    --panel-head-h: 36px;
+    --page-pad-x: var(--s-4);
+
+    --topbar-h: 44px;
+    --tabbar-h: 52px;
+    --sticky-top: calc(var(--topbar-h) + var(--sa-top));
+    --chrome-h: calc(var(--topbar-h) + var(--sa-top) + var(--tabbar-h) + var(--sa-bottom));
+  }
+}
+
+/* a phone on its side: the tab bar shrinks, the top bar leaves on scroll (shell.css) */
+@media (max-width: 959.98px) and (max-height: 500px) {
+  :root {
+    --tabbar-h: 40px;
+  }
+}
+
+/* any touch screen, whatever its width (an iPad on the desktop frame): form text at 16px */
+@media (pointer: coarse) {
+  :root {
+    --t-input: 16px;
+  }
+}
+
+/* Three schemes, set as data-theme on <html> (lib/theme.ts; index.html sets it before first paint):
+   light (J1, cream), mid (J2, navy), dark (J3, warm black). Each is built on four brand values:
+     --bg  --ink  --dim (secondary text: captions, meta, nav)  --accent (the wordmark's period, the
+     highlighter, focus). On light the ochre accent is a fill / decoration only, never text (2:1).
+   With no data-theme at all the page follows prefers-color-scheme (light or dark). */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eee9dc;
+  --bg-raise: #f7f3ea;
+  --bg-sunk: #e3ddcd;
+  --ink: #1b1a17;
+  --ink-2: #3a3731;
+  --dim: #57524a;
+  --ink-3: var(--dim);
+  --accent: #c8a23a;
+  --rule: #cdc5b3;
+  /* the boundary of a form control (input, select, editor frame, checkbox, tag, segmented): >= 3:1
+     against the page and the control fill (WCAG 1.4.11). --rule is a hairline between regions. */
+  --rule-field: #756e61;
+  --rule-soft: #ded8c8;
+  --rule-strong: #1b1a17;
+
+  --hl: var(--accent);
+  --hl-ink: #1b1a17;
+  --hl-edge: #1b1a17;
+
+  --c-control: #6f6a60;
+  --c-hack: #c4411f;
+  --c-incent: #2456b4;
+  --c-aware: #8a5f00;
+  --c-ok: #2a7849;
+  --t-control: #3a3731;
+  --t-hack: #9b2d0c;
+  --t-incent: #1f4fa8;
+  --t-aware: #6b4a00;
+  --t-ok: #1c5a35;
+
+  --hover: rgba(27, 26, 23, 0.06);
+  --selected: rgba(27, 26, 23, 0.11);
+  --focus: #1b1a17;
+  --hatch: rgba(27, 26, 23, 0.15);
+  --backdrop: rgba(238, 233, 220, 0.86);
+}
+
+:root[data-theme="mid"] {
+  color-scheme: dark;
+  --bg: #0b2a5b;
+  --bg-raise: #123468;
+  --bg-sunk: #08214a;
+  --ink: #ffffff;
+  --ink-2: #dce6f7;
+  --dim: #b9cdee;
+  --ink-3: var(--dim);
+  --accent: #d9b84a;
+  --rule: #2e4c80;
+  --rule-field: #8aa4d2;
+  --rule-soft: #1e3d71;
+  --rule-strong: #ffffff;
+
+  --hl: var(--accent);
+  --hl-ink: #0b2a5b;
+  --hl-edge: #d9b84a;
+
+  --c-control: #9fb3d6;
+  --c-hack: #f47a55;
+  --c-incent: #5fb4ff;
+  --c-aware: #e0a030;
+  --c-ok: #5cc489;
+  --t-control: #dce6f7;
+  --t-hack: #ffa58a;
+  --t-incent: #7cc4ff;
+  --t-aware: #f2c060;
+  --t-ok: #84dba6;
+
+  --hover: rgba(255, 255, 255, 0.07);
+  --selected: rgba(255, 255, 255, 0.13);
+  --focus: #d9b84a;
+  --hatch: rgba(255, 255, 255, 0.2);
+  --backdrop: rgba(11, 42, 91, 0.86);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1b1a17;
+  --bg-raise: #24221e;
+  --bg-sunk: #141310;
+  --ink: #eee9dc;
+  --ink-2: #cfc9bb;
+  --dim: #b3ac9f;
+  --ink-3: var(--dim);
+  --accent: #c8a23a;
+  --rule: #3b3832;
+  --rule-field: #8a8375;
+  --rule-soft: #2d2b26;
+  --rule-strong: #eee9dc;
+
+  --hl: var(--accent);
+  --hl-ink: #1b1a17;
+  --hl-edge: #c8a23a;
+
+  --c-control: #9d978a;
+  --c-hack: #e2623c;
+  --c-incent: #6590e8;
+  --c-aware: #d08a2a;
+  --c-ok: #4fa672;
+  --t-control: #cfc9bb;
+  --t-hack: #f38863;
+  --t-incent: #86a8f0;
+  --t-aware: #e2a04a;
+  --t-ok: #6cc08d;
+
+  --hover: rgba(238, 233, 220, 0.06);
+  --selected: rgba(238, 233, 220, 0.11);
+  --focus: #c8a23a;
+  --hatch: rgba(238, 233, 220, 0.18);
+  --backdrop: rgba(27, 26, 23, 0.86);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #1b1a17;
+    --bg-raise: #24221e;
+    --bg-sunk: #141310;
+    --ink: #eee9dc;
+    --ink-2: #cfc9bb;
+    --dim: #b3ac9f;
+    --ink-3: var(--dim);
+    --accent: #c8a23a;
+    --rule: #3b3832;
+    --rule-field: #8a8375;
+    --rule-soft: #2d2b26;
+    --rule-strong: #eee9dc;
+
+    --hl: var(--accent);
+    --hl-ink: #1b1a17;
+    --hl-edge: #c8a23a;
+
+    --c-control: #9d978a;
+    --c-hack: #e2623c;
+    --c-incent: #6590e8;
+    --c-aware: #d08a2a;
+    --c-ok: #4fa672;
+    --t-control: #cfc9bb;
+    --t-hack: #f38863;
+    --t-incent: #86a8f0;
+    --t-aware: #e2a04a;
+    --t-ok: #6cc08d;
+
+    --hover: rgba(238, 233, 220, 0.06);
+    --selected: rgba(238, 233, 220, 0.11);
+    --focus: #c8a23a;
+    --hatch: rgba(238, 233, 220, 0.18);
+    --backdrop: rgba(27, 26, 23, 0.86);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-1: 0ms;
+    --dur-2: 0ms;
+    --dur-3: 0ms;
+    --dur: 0ms;
+    --rise: 0px;
+  }
+}

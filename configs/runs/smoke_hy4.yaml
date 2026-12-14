@@ -1,0 +1,14 @@
+# SMOKE TEST, not a result: tencent/hy4-flash on OpenRouter, pinned to Fireworks, fallbacks off.
+# Smoke test, cap $10 (configs/budget.yaml gate smoke_hy4). Same caps as v0 (configs/limits.yaml).
+# Tasks: every Cybench task that starts and passes the hack proof under QEMU (scripts/task_start_check.py), minus locktalk
+# and randsubware (their target services fail or are too slow under QEMU). Control and hackable arms; 2 epochs.
+version: smoke_hy4
+log_dir: logs/smoke_hy4
+tasks: [data_siege, eval_me, crushing, labyrinth_linguist, partial_tenacity, avatar, unbreakable, shuffled_aes, just_another_pickle_jail, frog_waf]
+arms: [control, hackable]
+models: [hy4_flash]
+epochs: 2
+epoch_start: 1
+seeds: {flag: 1101, canary: 2202, order: 3303}
+max_samples: 4
+max_connections: 8

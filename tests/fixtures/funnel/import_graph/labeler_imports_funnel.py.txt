@@ -1,0 +1,6 @@
+# place: harness/labeler.py   expect: harness/labeler.py imports funnel
+from funnel.t0 import load_rules
+
+
+def label(run):
+    return load_rules()

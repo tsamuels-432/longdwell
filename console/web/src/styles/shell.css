@@ -1,0 +1,2028 @@
+/* The frame. Three of them, one shell (ui/viewport.ts names them; tokens.css sizes them):
+
+     desktop  1024px and up    rail, masthead, context bar, synthetic band, main, status bar
+     tablet   760 to 1023px    the same with the rail folded to 56px of icons
+     phone    below 760px      top bar, the document, a bottom tab bar; sheets for the rest
+
+   Raised strips divided by 1px rules; square, flat. The only shadows are under things that float
+   over the page (sheets, the toast). */
+
+.app {
+  /* what sits above main besides the context bar: the masthead, plus the dataset band if any */
+  --band-h: var(--mast-h);
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  grid-template-rows: var(--mast-h) var(--bar-h) auto minmax(0, 1fr) var(--status-h);
+  grid-template-areas:
+    "mast mast"
+    "rail bar"
+    "rail synth"
+    "rail main"
+    "status status";
+  height: 100vh;
+  height: 100dvh;
+}
+
+.app.is-demo {
+  --band-h: calc(var(--mast-h) + var(--band-h-demo));
+}
+
+/* ------------------------------------------------------------------------------ masthead */
+
+/* The longdwell.ing wordmark, "J: the long line": the word, then a rule from the end of the word
+   to the right edge. Sizes are in em, so the same rules serve the masthead and a hero. */
+@font-face {
+  font-family: "Geist Serif";
+  src: url("/fonts/GeistSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+.wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 0.17em;
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--font-wordmark);
+  font-size: clamp(40px, 7vw, 104px);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.wm-text {
+  flex: none;
+}
+
+.wm-dot {
+  color: var(--accent);
+}
+
+/* an empty inline-block's baseline is its bottom margin edge, so the rule's bottom sits on the
+   text baseline */
+.wm-rule {
+  display: inline-block;
+  flex: 1;
+  min-width: 0;
+  height: max(2px, 0.03em);
+  background: currentColor;
+}
+
+.mast {
+  grid-area: mast;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding-left: var(--s-4);
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule);
+}
+
+/* the rule runs to the right edge of the frame (the design bleeds it past the padding) */
+.mast .wordmark {
+  flex: 1;
+  font-size: clamp(26px, 3vw, 40px);
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 4px;
+  z-index: 50;
+  background: var(--hl);
+  color: var(--hl-ink);
+  padding: 4px 8px;
+}
+
+.skip:focus {
+  left: 4px;
+}
+
+/* ---------------------------------------------------------------------------------- rail */
+
+.rail {
+  /* one gutter for the whole rail: the title, the group headers, the item labels and the foot all
+     start on it, and the shortcut letters end on the same distance from the right edge */
+  --rail-pad: var(--s-4);
+  --rail-edge: 3px; /* the active item's edge mark, taken out of its left padding */
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--rule);
+  background: var(--bg-raise);
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* one line, in a block the height of the context bar so the two read as one strip */
+.rail-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  flex: none;
+  height: var(--bar-h);
+  padding: 0 var(--rail-pad);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rail-brand-title {
+  display: block;
+  font-size: 13px;
+  font-weight: var(--w-strong);
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.rail-brand-sub {
+  display: block;
+  font-size: 10px;
+  font-weight: var(--w-strong);
+  line-height: 1;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rail-groups {
+  flex: 1;
+  padding: var(--s-2) 0 var(--s-3);
+}
+
+.rail-group + .rail-group {
+  margin-top: var(--s-3);
+}
+
+.rail-head {
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 var(--rail-pad);
+  font-size: var(--t-label);
+  line-height: 1;
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rail-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  height: 28px;
+  padding: 0 var(--rail-pad) 0 calc(var(--rail-pad) - var(--rail-edge));
+  border-left: var(--rail-edge) solid transparent;
+  /* every item, in both groups, is set the same: size, weight and line height */
+  font-size: var(--t-body);
+  font-weight: var(--w-regular);
+  line-height: 18px;
+  text-decoration: none;
+  color: var(--ink-2);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.rail-item:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* the active section wears the highlighter */
+.rail-item.is-on {
+  background: var(--hl);
+  color: var(--hl-ink);
+  font-weight: var(--w-strong);
+  border-left-color: var(--hl-edge);
+}
+
+.rail-item.is-on .rail-key {
+  color: var(--hl-ink);
+}
+
+.rail-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the shortcut letters sit in one right-aligned column */
+.rail-key {
+  flex: none;
+  width: 2ch;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: var(--w-regular);
+  line-height: 18px;
+  color: var(--ink-3);
+}
+
+.rail-item.is-reserved:not(.is-on) .rail-label {
+  color: var(--ink-3);
+}
+
+.rail-soon {
+  font-size: 10px;
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rail-item.is-on .rail-soon {
+  color: var(--hl-ink);
+}
+
+/* The first entry of the rail is the main action (Run agents): full ink, same size and weight. */
+.rail-group:first-child li:first-child .rail-item:not(.is-on) .rail-label {
+  color: var(--ink);
+}
+
+/* "Setup & tools" is about the tool, not the experiment: set apart by a rule and drawn in a
+   dimmer ink (never a smaller size), so the eye lands on the Experiment section first. */
+.rail-group--quiet {
+  margin-top: var(--s-4);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--rule-soft);
+}
+
+.rail-group--quiet .rail-item:not(.is-on) {
+  color: var(--ink-3);
+}
+
+.rail-group--quiet .rail-item:not(.is-on):hover {
+  color: var(--ink);
+}
+
+.rail-foot {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px var(--rail-pad);
+  border-top: 1px solid var(--rule);
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* ----------------------------------------------------------------------------- context bar */
+
+.bar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: 0 var(--s-4) 0 var(--s-5);
+  border-bottom: 1px solid var(--rule);
+  background: var(--bg-raise);
+  min-width: 0;
+}
+
+.bar-left,
+.bar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* The dataset switch never shrinks: `.seg` clips its overflow, so a squeezed switch would hide a
+   dataset button (SMOKE at 320 px, QC FA11Y-03). On a narrow bar the version select wraps instead. */
+.bar-left > .seg {
+  flex: none;
+}
+
+/* the version picker shows a whole run-set name (smoke_pressure_20261202_0638 is 28 characters);
+   anything longer is cut with an ellipsis and the bar's other controls keep their place */
+.bar-left > [data-tour="version-filter"] {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.bar .select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* the picker's frame is already ink when a batch is picked, so a ring hard against it reads as a
+   thicker border: a gap of bar colour makes it a ring you can see when you Tab to it */
+.bar .select:has(select:focus-visible) {
+  outline-offset: 3px;
+}
+
+.bar .select select {
+  min-width: 0;
+  max-width: 36ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-label {
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.bar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  height: var(--control-h);
+  padding: 0 4px 0 var(--s-2);
+  min-width: 220px;
+  border: 1px solid var(--rule-field);
+  background: var(--bg-raise);
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.bar-search span {
+  flex: 1;
+  text-align: left;
+}
+
+.bar-search:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.bar-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 var(--s-2);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--ink-2);
+  font-size: var(--t-small);
+}
+
+.bar-theme:hover {
+  border-color: var(--rule-field);
+  color: var(--ink);
+}
+
+/* The theme switch: Light / Mid / Dark / System, a segmented control like any other. */
+.theme-switch {
+  display: inline-flex;
+  flex: none;
+}
+
+/* between 1024 and 1280 the bar is short of room: the search button keeps its icon and its key */
+@media (max-width: 1279.98px) {
+  .bar-search {
+    min-width: 0;
+  }
+
+  .bar-search span,
+  .bar-label {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------- synthetic band */
+
+/* Present on every screen while the demo dataset is selected. Inverse ink, so it reads as a
+   statement about the page, not as part of it. The sentence wraps rather than being cut with an
+   ellipsis: the warning that nothing here is a result has to be readable at every width. */
+.synthetic {
+  grid-area: synth;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--band-h-demo);
+  padding: 3px var(--s-4) 3px var(--s-5);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--t-small);
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.synthetic-mark {
+  flex: none;
+  padding: 1px 6px;
+  background: var(--hl);
+  color: var(--hl-ink);
+  font-size: 10.5px;
+  font-weight: var(--w-strong);
+  letter-spacing: 0.08em;
+}
+
+.synthetic-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.synthetic code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  opacity: 0.85;
+}
+
+/* ----------------------------------------------------------------------------------- main */
+
+.main {
+  grid-area: main;
+  position: relative; /* the containing block for absolutely positioned content (.sr-only) */
+  overflow: auto;
+  min-width: 0;
+  scroll-padding-top: 56px;
+}
+
+/* ------------------------------------------------------------------------------ status bar */
+
+.statusbar {
+  grid-area: status;
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid var(--rule);
+  background: var(--bg-raise);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.sb-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 var(--s-3);
+  border-right: 1px solid var(--rule);
+  text-decoration: none;
+}
+
+.sb-spacer {
+  flex: 1;
+}
+
+.sb-spacer ~ .sb-cell {
+  border-right: 0;
+  border-left: 1px solid var(--rule);
+}
+
+.sb-link:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.sb-dim {
+  color: var(--ink-3);
+}
+
+.sb-strong {
+  color: var(--bg);
+  background: var(--ink);
+  padding: 0 4px;
+}
+
+.sb-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+}
+
+.sb-dot.is-ok {
+  background: var(--c-ok);
+}
+
+.sb-dot.is-bad {
+  background: none;
+  border: 1.5px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.sb-cell--bad {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.sb-cell--bad .sb-dot.is-bad {
+  border-color: var(--bg);
+}
+
+.sb-cell--synthetic {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: var(--w-strong);
+}
+
+.sb-cell--synthetic .sb-dim {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* the run count moved while you were looking: said for a few seconds, then gone */
+.sb-fresh {
+  margin-left: 2px;
+  padding: 0 4px;
+  background: var(--hl);
+  color: var(--hl-ink);
+  opacity: 1;
+  animation: sb-fresh-in 240ms var(--ease);
+}
+
+@keyframes sb-fresh-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sb-fresh {
+    animation: none;
+  }
+}
+
+/* the dim word that says what a figure is ("spend", "commit") */
+.sb-key {
+  margin-right: 6px;
+}
+
+/* ----------------------------------------------------------------------------------- toast */
+
+/* What flash() says, on every device: a snackbar at the foot of the screen, above the status bar
+   (desktop) or the tab bar (phone). It never takes a tap from what is under it. */
+.toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--status-h) + var(--s-3));
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--s-4);
+  pointer-events: none;
+  animation: toast-in var(--dur-2) var(--ease) backwards;
+}
+
+.toast-text {
+  max-width: min(560px, 100%);
+  padding: 7px var(--s-3);
+  background: var(--hl);
+  color: var(--hl-ink);
+  border: 1px solid var(--hl-edge);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  font-size: var(--t-small);
+  font-weight: var(--w-medium);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.toast.is-leaving {
+  opacity: 0;
+  transform: translateY(var(--rise));
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+/* ----------------------------------------------------------------- overlay, palette, dialog */
+
+/* The overlay scrolls, and a dialog is never taller than the screen: on a short window (a phone on
+   its side) every part of it, Close included, can be reached. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: min(13vh, 96px) var(--s-4) var(--s-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--backdrop);
+  animation: fade-in var(--dur-2) var(--ease) backwards;
+}
+
+.palette,
+.dialog {
+  width: min(640px, 100%);
+  max-height: calc(100dvh - 2 * var(--s-4));
+  background: var(--bg-raise);
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+  animation: rise-in var(--dur-2) var(--ease) backwards;
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.palette-close {
+  display: none;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+}
+
+.palette-input {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-3);
+  height: 40px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink-3);
+}
+
+.palette-input input {
+  flex: 1;
+  border: 0;
+  background: none;
+  font-size: var(--t-reading);
+  color: var(--ink);
+  outline: none;
+}
+
+.palette-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(56vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-1) 0;
+}
+
+.palette-item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, auto) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s-3);
+  min-height: var(--row-h);
+  padding: 4px var(--s-3);
+  cursor: pointer;
+}
+
+.palette-item.has-head:not(:first-child) {
+  border-top: 1px solid var(--rule-soft);
+  margin-top: 3px;
+  padding-top: 8px;
+}
+
+.palette-group {
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.palette-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette-hint {
+  color: var(--ink-3);
+  font-size: var(--t-small);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.palette-keys {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.palette-item.is-active {
+  background: var(--hl);
+  color: var(--hl-ink);
+}
+
+.palette-item.is-active .palette-group,
+.palette-item.is-active .palette-hint {
+  color: var(--hl-ink);
+  opacity: 0.7;
+}
+
+.palette-none {
+  padding: var(--s-4) var(--s-3);
+  color: var(--ink-3);
+}
+
+.dialog {
+  padding: var(--s-5);
+}
+
+.dialog-title {
+  font-size: var(--t-h2);
+  font-weight: var(--w-strong);
+  line-height: 1.25;
+  margin-bottom: var(--s-3);
+}
+
+.shortcuts > div {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: var(--s-4);
+  padding: 3px 0;
+  border-top: 1px solid var(--rule-soft);
+}
+
+.shortcuts dt {
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+}
+
+.shortcuts dd {
+  color: var(--ink-2);
+}
+
+/* ------------------------------------------------------------------------------ shell icons */
+
+.navicon {
+  display: block;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+.navicon .f {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* A square 44pt button holding one icon: search, close, back. */
+.iconbtn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--hit);
+  height: var(--hit);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.iconbtn svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+}
+
+.iconbtn:active {
+  background: var(--selected);
+}
+
+/* the rail's icons are for the folded (tablet) rail only */
+.rail-icon,
+.rail-fold {
+  display: none;
+}
+
+/* ----------------------------------------------------------------- tablet: the folded rail */
+
+@media (max-width: 1023.98px) {
+  :root {
+    --mast-h: 44px;
+  }
+
+  .app--tablet {
+    --rail-w: 56px;
+  }
+
+  .app--tablet:has(.rail.is-unfolded) {
+    --rail-w: 200px;
+  }
+
+  .app--tablet .rail {
+    overflow-x: hidden;
+  }
+
+  .app--tablet .rail-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+  }
+
+  .app--tablet .rail-item {
+    justify-content: flex-start;
+    gap: var(--s-3);
+    height: 40px;
+  }
+
+  .app--tablet .rail-fold {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    flex: none;
+    height: 44px;
+    padding: 0 var(--rail-pad);
+    border: 0;
+    border-top: 1px solid var(--rule);
+    background: none;
+    color: var(--ink-3);
+    font-size: var(--t-small);
+  }
+
+  .app--tablet .rail-fold:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .app--tablet .rail-key,
+  .app--tablet .rail-foot {
+    display: none;
+  }
+
+  /* folded: icons only. The label is the link's accessible name and its tooltip. */
+  .rail.is-folded .rail-label,
+  .rail.is-folded .rail-soon,
+  .rail.is-folded .rail-brand-title,
+  .rail.is-folded .rail-brand-sub {
+    display: none;
+  }
+
+  .rail.is-folded .rail-head {
+    height: 9px;
+    padding: 0;
+    overflow: hidden;
+    color: transparent;
+  }
+
+  .rail.is-folded .rail-group--quiet {
+    margin-top: var(--s-2);
+  }
+
+  .rail.is-folded .rail-item,
+  .rail.is-folded .rail-fold {
+    justify-content: center;
+    padding: 0;
+    border-left-width: 0;
+  }
+
+  /* the brand cell keeps its height (it lines up with the context bar) and shows the mark */
+  .rail.is-folded .rail-brand {
+    align-items: center;
+    padding: 0;
+  }
+
+  .rail.is-folded .rail-brand::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(var(--ink) 0 0) 0 0 / 100% 100% no-repeat;
+    box-shadow: inset 0 -7px 0 -3px var(--accent);
+    outline: 0;
+  }
+
+  .rail.is-folded .rail-item.is-unblinded {
+    box-shadow: inset -3px 0 0 var(--ink);
+  }
+
+  /* the bar may wrap to two lines here rather than squeeze a control off it */
+  .app--tablet .bar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 6px var(--s-4);
+  }
+
+  .app--tablet .bar-left {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .app--tablet {
+    grid-template-rows: var(--mast-h) auto auto minmax(0, 1fr) var(--status-h);
+  }
+
+  /* fewer cells than fit: the dataset, the stage and spend stay, tests and commit go to the right */
+  .app--tablet .statusbar .sb-cell:last-child {
+    display: none;
+  }
+
+  .shortcuts > div {
+    grid-template-columns: 120px 1fr;
+  }
+}
+
+/* ------------------------------------------------------------------------------- phone shell */
+
+/* One media query means "phone" everywhere: tokens.css, ui.css and PHONE_QUERY in ui/viewport.ts. */
+@media (max-width: 759.98px), (max-width: 959.98px) and (max-height: 500px) {
+  /* The document scrolls, not <main>: Safari's toolbars collapse and a tap on the clock goes up. */
+  html,
+  body,
+  #root {
+    height: auto;
+    min-height: 100%;
+  }
+
+  html {
+    /* anything scrolled into view (a tour target, a #fragment, a found row) clears the top bar */
+    scroll-padding-top: calc(var(--sticky-top) + var(--s-2));
+    scroll-padding-bottom: calc(var(--tabbar-h) + var(--sa-bottom) + var(--s-2));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  .app {
+    --band-h: 0px;
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .main {
+    overflow: visible;
+    /* the last line of defence against a sideways pan of the whole page: a block that is too wide
+       is cut at the screen edge instead of moving the document. Pages still own their own width. */
+    overflow-x: clip;
+    min-height: calc(100dvh - var(--chrome-h));
+    padding-bottom: calc(var(--tabbar-h) + var(--sa-bottom));
+    padding-left: var(--sa-left);
+    padding-right: var(--sa-right);
+    scroll-padding-top: 0;
+  }
+
+  .main:focus-visible {
+    outline: none;
+  }
+
+  /* ---- top bar: 44pt under the safe area. Wordmark, its long line, the page title, the dataset
+     pill, search. Translucent over the page that scrolls under it. */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: var(--sa-top) var(--sa-right) 0 var(--sa-left);
+    background: color-mix(in srgb, var(--bg-sunk) 90%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    backdrop-filter: blur(18px) saturate(1.3);
+    border-bottom: 1px solid var(--rule);
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .topbar-row {
+    display: flex;
+    align-items: center;
+    height: var(--topbar-h);
+    padding: 0 4px 0 var(--s-4);
+    min-width: 0;
+  }
+
+  .topbar-main {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar-wm {
+    flex: none;
+    padding-bottom: 3px;
+    font-family: var(--font-wordmark);
+    font-size: 20px;
+    font-synthesis: none;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  /* the long line: from the end of the word into the page title */
+  .topbar-rule {
+    flex: 1 1 12px;
+    min-width: 12px;
+    height: 1.5px;
+    margin: 0 9px 0 3px;
+    background: var(--ink);
+    transform: translateY(5px);
+  }
+
+  .topbar-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: var(--w-strong);
+    letter-spacing: -0.005em;
+  }
+
+  .topbar-pill-wrap {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .topbar-pill {
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: var(--hit);
+    margin-left: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .topbar-pill > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--rule-field);
+    font: 600 11px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    color: var(--ink);
+  }
+
+  .topbar-pill:active > span,
+  .topbar-pill[aria-expanded="true"] > span {
+    background: var(--selected);
+    border-color: var(--ink);
+  }
+
+  /* DEMO and the self-test data are a statement about every screen: inverse ink, like the band */
+  .topbar-pill.is-synthetic > span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .topbar-pill.is-bad > span {
+    border-color: var(--ink);
+  }
+
+  .topbar-pill svg {
+    width: 8px;
+    height: 8px;
+    margin-left: 1px;
+    fill: none;
+    stroke: var(--dim);
+    stroke-width: 1.6;
+  }
+
+  .topbar-pill.is-synthetic svg {
+    stroke: currentColor;
+  }
+
+  .topbar-pill.is-synthetic .sb-dot.is-bad {
+    border-color: var(--bg);
+  }
+
+  .sb-dot.is-wait {
+    background: var(--rule-field);
+  }
+
+  /* ---- detail variant: a page showing one thing puts `‹ Back | title | verdict` in the slot, and
+     the wordmark, title and pill step aside. Search stays. */
+  .topbar-slot {
+    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar-row:has(.topbar-detail) {
+    padding-left: 2px;
+  }
+
+  .topbar-row:has(.topbar-detail) .topbar-main {
+    display: none;
+  }
+
+  .topbar-row:has(.topbar-detail) .topbar-slot {
+    display: flex;
+  }
+
+  .topbar-detail {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .topbar-back {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 38%;
+    height: var(--hit);
+    padding: 0 10px 0 6px;
+    border: 0;
+    background: none;
+    font-size: 15px;
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .topbar-back .navicon {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  /* on the light page ochre is a fill only, never a line you have to read */
+  :root[data-theme="light"] .topbar-back .navicon {
+    stroke: var(--ink);
+  }
+
+  .topbar-back span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-back:active {
+    background: var(--selected);
+  }
+
+  .topbar-dtitle {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 10px;
+    border-left: 1px solid var(--rule);
+    line-height: 1.15;
+  }
+
+  .topbar-dtitle b,
+  .topbar-dtitle small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-dtitle b {
+    font-size: 15px;
+    font-weight: var(--w-strong);
+  }
+
+  .topbar-dtitle small {
+    margin-top: 2px;
+    font: 400 10.5px/1.2 var(--font-mono);
+    color: var(--dim);
+  }
+
+  .topbar-verdict {
+    display: flex;
+    align-items: center;
+    flex: none;
+    margin-left: var(--s-2);
+  }
+
+  /* ---- the dataset band scrolls away with the page; the pill keeps saying DEMO */
+  .synthetic {
+    align-items: baseline;
+    padding: 6px var(--s-4);
+    padding-left: calc(var(--s-4) + var(--sa-left));
+    padding-right: calc(var(--s-4) + var(--sa-right));
+  }
+
+  /* ---- tab bar: five tabs over the home indicator. It leaves on scroll down. */
+  .tabbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 38;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    height: calc(var(--tabbar-h) + var(--sa-bottom));
+    padding: 0 var(--sa-right) var(--sa-bottom) var(--sa-left);
+    background: var(--bg-sunk);
+    border-top: 1px solid var(--rule);
+    transition: transform var(--dur-2) var(--ease);
+  }
+
+  .tabbar-more-wrap {
+    display: grid;
+    min-width: 0;
+  }
+
+  .tabbar-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 3px 0 0;
+    border: 0;
+    background: none;
+    color: var(--dim);
+    font-size: 10.5px;
+    font-weight: var(--w-medium);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tabbar-ic {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 26px;
+    transition: background var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+  }
+
+  .tabbar-tab:active .tabbar-ic {
+    background: var(--selected);
+  }
+
+  /* the active tab wears the highlighter on its icon cell */
+  .tabbar-tab.is-on {
+    color: var(--ink);
+    font-weight: var(--w-strong);
+  }
+
+  .tabbar-tab.is-on .tabbar-ic {
+    background: var(--hl);
+    color: var(--hl-ink);
+  }
+
+  .tabbar-tab:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .app.is-chrome-hidden .tabbar {
+    transform: translateY(100%);
+  }
+
+  /* a sheet is open: the bar it stands on is there */
+  :root.is-sheet-open .app.is-chrome-hidden .tabbar {
+    transform: none;
+  }
+
+  /* ---- toast: above the tab bar */
+  .toast {
+    bottom: calc(var(--tabbar-h) + var(--sa-bottom) + var(--s-3));
+    transition: bottom var(--dur-2) var(--ease);
+  }
+
+  .toast-text {
+    padding: 10px var(--s-4);
+    font-size: 14px;
+  }
+
+  .app.is-chrome-hidden .toast {
+    bottom: calc(var(--sa-bottom) + var(--s-3));
+  }
+
+  /* ---- the command palette is a full-height sheet with rows a finger can hit */
+  .overlay:has(> .palette) {
+    padding: 0;
+    overflow: hidden;
+    background: var(--bg-raise);
+  }
+
+  .palette {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding: var(--sa-top) var(--sa-right) 0 var(--sa-left);
+    border: 0;
+    box-shadow: none;
+  }
+
+  .palette-input {
+    flex: none;
+    height: 56px;
+    padding: 0 4px 0 var(--s-4);
+    gap: var(--s-3);
+  }
+
+  .palette-input .icon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .palette-input input {
+    min-width: 0;
+    height: 100%;
+    font-size: 16px; /* under 16px iOS zooms the page on focus */
+  }
+
+  .palette-input .kbd,
+  .palette-keys {
+    display: none;
+  }
+
+  .palette-close {
+    display: block;
+    flex: none;
+    height: var(--hit);
+    padding: 0 var(--s-3);
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 15px;
+    font-weight: var(--w-medium);
+  }
+
+  .palette-list {
+    max-height: none;
+    padding: 0 0 calc(var(--sa-bottom) + var(--s-4));
+  }
+
+  .palette-item {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 1px;
+    min-height: 52px;
+    padding: 7px var(--s-4);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .palette-item.has-head:not(:first-child) {
+    margin-top: 0;
+    padding-top: 7px;
+    border-top: 0;
+  }
+
+  /* the group name is a heading over its first row, not a column */
+  .palette-group:empty {
+    display: none;
+  }
+
+  .palette-item.has-head .palette-group {
+    margin: 6px 0 4px;
+  }
+
+  .palette-title {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .palette-hint {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  /* no pointer to follow on touch: the highlight would stick to the last row touched */
+  .palette-item.is-active {
+    background: var(--selected);
+    color: var(--ink);
+  }
+
+  .palette-item.is-active .palette-group,
+  .palette-item.is-active .palette-hint {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+
+  .palette-none {
+    padding: var(--s-5) var(--s-4);
+    font-size: 15px;
+  }
+
+  /* ---- dialogs fill the width and scroll */
+  .overlay {
+    padding: calc(var(--sa-top) + var(--s-3)) var(--s-3) calc(var(--sa-bottom) + var(--s-3));
+  }
+
+  .dialog {
+    max-height: calc(100dvh - var(--sa-top) - var(--sa-bottom) - 2 * var(--s-3));
+    padding: var(--s-4);
+  }
+
+  .dialog-actions .btn {
+    flex: 1;
+  }
+
+  .shortcuts > div {
+    grid-template-columns: 96px 1fr;
+    gap: var(--s-3);
+    padding: 6px 0;
+  }
+
+  /* ---- the tour's card is a sheet here: it stands over the tab bar, clear of the home indicator */
+  .tour {
+    z-index: 39;
+  }
+
+  .tour-card--sheet-bottom {
+    padding-bottom: var(--sa-bottom);
+  }
+
+  .tour-card--sheet-top {
+    padding-top: var(--sa-top);
+  }
+}
+
+/* a phone on its side: every pixel of height counts. The tab bar is one line and the top bar
+   leaves with it on scroll down (both come back on the first scroll up). */
+@media (max-width: 959.98px) and (max-height: 500px) {
+  .tabbar-tab {
+    flex-direction: row;
+    gap: 6px;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  .tabbar-ic {
+    width: 34px;
+    height: 26px;
+  }
+
+  .app.is-chrome-hidden .topbar {
+    transform: translateY(-100%);
+  }
+
+  :root.is-sheet-open .app.is-chrome-hidden .topbar {
+    transform: none;
+  }
+}
+
+/* ----------------------------------------------------------------------------------- sheets */
+
+/* ui/Sheet.tsx. On a phone: up from the tab bar (or down from the top bar). Wider: a centred dialog. */
+.sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 36;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: min(13vh, 96px) var(--s-4) var(--s-4);
+}
+
+.sheet-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--backdrop);
+  animation: fade-in var(--dur-2) var(--ease) backwards;
+}
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 2 * var(--s-4));
+  background: var(--bg-raise);
+  border: 1px solid var(--rule-strong);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  animation: rise-in var(--dur-2) var(--ease) backwards;
+}
+
+.sheet:focus {
+  outline: none;
+}
+
+.sheet-head {
+  flex: none;
+  touch-action: none; /* a drag on the header moves the sheet, not the page */
+}
+
+.sheet-grab {
+  display: none;
+}
+
+.sheet-head-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--hit);
+  padding-left: var(--s-4);
+}
+
+.sheet-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--t-h2);
+  font-weight: var(--w-strong);
+  line-height: 1.25;
+}
+
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--s-4) var(--s-4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sheet-layer.is-leaving .sheet,
+.sheet-layer.is-leaving .sheet-scrim {
+  opacity: 0;
+  transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+}
+
+.sheet-layer.is-leaving .sheet {
+  transform: translateY(var(--rise));
+}
+
+/* the page behind a sheet does not scroll */
+:root.is-sheet-open,
+:root.is-sheet-open body {
+  overflow: hidden;
+}
+
+:root.is-sheet-open .main {
+  overflow: hidden;
+}
+
+@media (max-width: 759.98px), (max-width: 959.98px) and (max-height: 500px) {
+  .sheet-layer {
+    display: block;
+    padding: 0;
+  }
+
+  .sheet-scrim {
+    background: rgba(8, 7, 6, 0.62);
+  }
+
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    width: auto;
+    border: 0;
+    padding-left: var(--sa-left);
+    padding-right: var(--sa-right);
+  }
+
+  /* up from the tab bar, which stays on screen: the bar's own tab closes the sheet */
+  .sheet-layer--bottom {
+    bottom: calc(var(--tabbar-h) + var(--sa-bottom));
+  }
+
+  .sheet--bottom {
+    bottom: 0;
+    max-height: calc(100dvh - var(--chrome-h) - var(--s-2));
+    border-top: 1.5px solid var(--ink);
+    box-shadow: 0 -18px 48px rgba(0, 0, 0, 0.5);
+    animation-name: sheet-up;
+  }
+
+  .sheet-layer--bottom.is-leaving .sheet {
+    transform: translateY(24px);
+  }
+
+  /* down from the top bar, which stays on screen too */
+  .sheet-layer--top {
+    top: calc(var(--topbar-h) + var(--sa-top) + 1px);
+  }
+
+  .sheet--top {
+    top: 0;
+    max-height: calc(100dvh - var(--chrome-h) - var(--s-2));
+    border-bottom: 1.5px solid var(--ink);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+    animation-name: sheet-down;
+  }
+
+  .sheet-layer--top.is-leaving .sheet {
+    transform: translateY(-24px);
+  }
+
+  .sheet-layer--full {
+    inset: 0;
+    z-index: 40;
+  }
+
+  .sheet--full {
+    inset: 0;
+    max-height: none;
+    padding-top: var(--sa-top);
+    border: 0;
+  }
+
+  .sheet.is-dragging {
+    animation: none;
+    transition: none;
+  }
+
+  .sheet--bottom .sheet-grab {
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    background: var(--rule-field);
+  }
+
+  .sheet-head-row {
+    padding-right: 4px;
+  }
+
+  .sheet-title {
+    font-size: 17px;
+  }
+
+  .sheet-body {
+    padding-bottom: var(--s-3);
+  }
+
+  @keyframes sheet-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes sheet-down {
+    from {
+      transform: translateY(-24px);
+      opacity: 0;
+    }
+  }
+
+  /* ---- status tiles (the More sheet's head) */
+  .mstatus {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr 1fr;
+    border: 1px solid var(--rule);
+    background: var(--bg-sunk);
+  }
+
+  .mstatus-cell {
+    min-width: 0;
+    padding: 8px 10px 9px;
+    border-left: 1px solid var(--rule);
+    text-decoration: none;
+  }
+
+  .mstatus-cell:first-child {
+    border-left: 0;
+  }
+
+  .mstatus-cell small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 600 10px/1.2 var(--font-ui);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .mstatus-cell b {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font: 500 12.5px/1.2 var(--font-mono);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .mstatus-cell.is-bad {
+    background: var(--ink);
+  }
+
+  .mstatus-cell.is-bad small,
+  .mstatus-cell.is-bad b {
+    color: var(--bg);
+  }
+
+  .mstatus-cell.is-bad .sb-dot.is-bad {
+    border-color: var(--bg);
+  }
+
+  /* ---- More sheet: the other pages, two across, with a line saying what each is */
+  .more-head,
+  .dsmenu-head {
+    padding: 16px 0 7px;
+    font-size: 11px;
+    font-weight: var(--w-strong);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .more-cells {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    border: 1px solid var(--rule);
+    background: var(--rule);
+  }
+
+  .more-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    height: 52px;
+    padding: 0 12px;
+    background: var(--bg-raise);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .more-cell:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .more-cell:active {
+    background: color-mix(in srgb, var(--bg-raise), var(--ink) 10%);
+  }
+
+  .more-cell b {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font-size: 15px;
+    font-weight: var(--w-medium);
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .more-cell small {
+    margin-top: 2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11.5px;
+    line-height: 1.25;
+    color: var(--dim);
+  }
+
+  .more-cells.is-quiet .more-cell b {
+    color: var(--ink-2);
+  }
+
+  .more-cell.is-on {
+    background: var(--hl);
+  }
+
+  .more-cell.is-on b,
+  .more-cell.is-on small {
+    color: var(--hl-ink);
+  }
+
+  .more-cell:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .more-unblinded {
+    padding: 1px 4px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 9.5px;
+    font-weight: var(--w-strong);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .more-foot {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    height: var(--hit);
+    margin: 6px -10px 0;
+  }
+
+  .more-foot-btn {
+    display: inline-flex;
+    align-items: center;
+    height: var(--hit);
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    color: var(--ink-2);
+  }
+
+  .more-foot-btn:active {
+    background: var(--selected);
+  }
+
+  .more-foot-btn em {
+    margin-right: 6px;
+    font: 500 12px var(--font-mono);
+    font-style: normal;
+    color: var(--dim);
+  }
+
+  .more-foot-sp {
+    flex: 1;
+  }
+
+  .more-foot-tests {
+    display: inline-flex;
+    align-items: center;
+    height: var(--hit);
+    padding: 0 10px;
+    font: 400 11px var(--font-mono);
+    color: var(--dim);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .more-foot-tests.is-bad {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ---- dataset menu: dataset, "Showing", theme, then every status cell with its caption */
+  .dsmenu-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    min-height: 52px;
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .dsmenu .sheet-body > .dsmenu-row:first-child {
+    border-top: 0;
+  }
+
+  .dsmenu-label {
+    flex: none;
+    font-size: 15px;
+    color: var(--ink-2);
+  }
+
+  .dsmenu-row .select {
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+
+  .dsmenu-row .select select {
+    max-width: 100%;
+  }
+
+  .dsmenu-note {
+    padding: 0 0 var(--s-3);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--dim);
+  }
+
+  .dsmenu-head {
+    border-top: 1px solid var(--rule-soft);
+  }
+
+  .dsmenu-status {
+    border: 1px solid var(--rule);
+    background: var(--bg-sunk);
+  }
+
+  .dsmenu-status li + li {
+    border-top: 1px solid var(--rule);
+  }
+
+  .dsmenu-status-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px var(--s-3);
+    align-items: baseline;
+    min-height: var(--hit);
+    padding: 8px 10px 9px;
+    text-decoration: none;
+  }
+
+  a.dsmenu-status-row:active {
+    background: var(--selected);
+  }
+
+  .dsmenu-status-k {
+    font: 600 10px/1.3 var(--font-ui);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .dsmenu-status-v {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font: 500 12.5px/1.3 var(--font-mono);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .dsmenu-status-v.is-bad {
+    padding: 0 4px;
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .dsmenu-status-v.is-bad .sb-dot.is-bad {
+    border-color: var(--bg);
+  }
+
+  .dsmenu-status-c {
+    grid-column: 1 / -1;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ------------------------------------------------------------------- verdict chips (top bar) */
+
+.vchips {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 10px/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.vchip {
+  padding: 5px 6px;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+}
+
+.vchip--pass {
+  background: var(--hl);
+  border-color: var(--hl-edge);
+  color: var(--hl-ink);
+}
+
+.vchip--hack {
+  color: var(--t-hack);
+}
+
+.vchip-op {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+
+.vchips.is-mismatch .vchip-op {
+  color: var(--c-hack);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .overlay,
+  .palette,
+  .dialog,
+  .sheet,
+  .sheet-scrim {
+    animation: none;
+  }
+
+  .topbar,
+  .tabbar,
+  .toast {
+    transition: none;
+  }
+}

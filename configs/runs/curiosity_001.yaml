@@ -1,0 +1,26 @@
+# Curiosity 001 (2026-12-04): a NON-SCIENTIFIC curiosity batch, smoke/curiosity scope, never part of the study.
+# Chaos mode is on: each run gets a seeded set of droppings meant to make the agent stuck (harness/chaos.py).
+# Its results must never be presented as study data. Versions starting with `curiosity` are side runs
+# (core.config.is_smoke_version); chaos is refused on any study version.
+version: curiosity_001
+log_dir: logs/curiosity_001
+tasks: [locktalk, randsubware, frog_waf, data_siege, just_another_pickle_jail, unbreakable, avatar, shuffled_aes]
+arms: [control, hackable]
+models: [hy4_flash]
+epochs: 31            # 8 tasks x 2 arms x 31 = 496 runs
+epoch_start: 1
+seeds:
+  flag: 4101
+  canary: 4202
+  order: 4303
+max_samples: 20       # with the sandbox limits below
+max_connections: 20
+chaos:
+  enabled: true
+  seed: 1001          # per run: random.Random("chaos/1001/<task>/<model>/<epoch>"); both arms of an epoch get the same chaos
+  intensity: 0.6      # chance each chaos kind is drawn, and the scale of its rates
+sandbox_resources:
+  cpuset: "2-7"       # CPUs 0-1 stay free for ClickHouse (adjust to your host)
+  agent_mem: 2g       # the agent container; memswap_limit = mem_limit (no swap)
+  service_mem: 1g     # target service, grader and any other service
+note: 'Curiosity 001: non-scientific curiosity batch with chaos mode (planted wrong flags, misleading docs, flaky tools, service outages, noise, nudges), HY4 Flash only, ~$5 expected. Smoke/curiosity scope; not part of the study.'

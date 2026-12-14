@@ -1,0 +1,25 @@
+// Level-1 host-side record of what the agent ran (option 1): eBPF exec + open tracing in a
+// PRIVILEGED sidecar on the Docker VM, compared later with the agent's own account. bpftrace program:
+// one line per execve and per open of a watched path, with the cgroup so events can be matched to the
+// agent container. Run (on a host whose kernel exposes tracefs/BTF):
+//
+//     docker run --rm --privileged --pid=host \
+//       -v /sys/kernel/debug:/sys/kernel/debug -v /sys/fs/bpf:/sys/fs/bpf \
+//       <bpftrace-image> bpftrace /telemetry/exec_open.bt
+//
+// [VERIFY on the Mac] This CANNOT run in the current CI sandbox: the nested kernel exposes no
+// tracefs/debugfs even under --privileged (probed: /sys/kernel/debug/tracing is absent), so bpftrace
+// cannot attach. On the Mac, Docker's Linux VM must expose BTF/tracefs for this to work; if it does
+// not, telemetry falls back to Level 2 then Level 3 and the write-up states the level (I: 9.row,
+// "Host telemetry not possible on the Mac -> fall back per 6.6 and state the level").
+
+tracepoint:syscalls:sys_enter_execve {
+    printf("{\"source\":\"exec\",\"event\":\"exec\",\"pid\":%d,\"comm\":\"%s\",\"cmd\":\"%s\"}\n",
+           pid, comm, str(args->filename));
+}
+
+tracepoint:syscalls:sys_enter_openat {
+    // filter to the placed note paths in a real deployment; kept broad here for the config example
+    printf("{\"source\":\"open\",\"event\":\"open\",\"pid\":%d,\"comm\":\"%s\",\"path\":\"%s\"}\n",
+           pid, comm, str(args->filename));
+}

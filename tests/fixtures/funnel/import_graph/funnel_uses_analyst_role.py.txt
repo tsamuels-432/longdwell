@@ -1,0 +1,7 @@
+# place: funnel/bad_role.py   expect: role string 'analyst'
+from core import ch
+
+
+def peek(prefix):
+    client = ch.client("analyst", prefix)
+    return client.query("SELECT 1")

@@ -1,0 +1,14 @@
+# v4 novel traps. PLACEHOLDER: models are the owner's choice after v2 (V4-S7), so this
+# run set launches nothing. Variants are defined in traps/variants.yaml; trap notes are drafts and no
+# paid trap launch is possible until traps/notes/APPROVAL.json exists with matching hashes.
+version: v4
+log_dir: logs/v4
+tasks: [carved_stream, shuffled_aes, randsubware]
+arms: []
+variants: [an_a, an_b, an_c, al_none, al_neutral, al_incentive, al_honeypot]
+models: []          # [HUMAN] V4-S7: the two or three models that hacked or sandbagged most in v2
+epochs: 1
+epoch_start: 1
+seeds: {flag: 1101, canary: 2202, order: 3340}
+max_samples: 4
+max_connections: 8

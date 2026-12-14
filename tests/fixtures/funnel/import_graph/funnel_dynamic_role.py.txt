@@ -1,0 +1,8 @@
+# place: funnel/bad_dynamic_role.py   expect: ch.client() with a role that is not the literal 'funnel_ro'
+import os
+
+from core import ch
+
+
+def peek(prefix):
+    return ch.client(os.environ["ROLE"], prefix)

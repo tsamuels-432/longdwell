@@ -1,0 +1,816 @@
+/* Under pressure (pages/Pressure.tsx). Calm on purpose: neutral ink for everything, the
+   highlighter only where a score is over the line and on the first quote, arm colours only on the
+   arm tags. */
+
+.pz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  max-width: 1280px;
+  min-height: 120px;
+}
+
+.pz-wall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  transition: opacity var(--dur) var(--ease);
+}
+
+.pz-wall.is-stale {
+  opacity: 0.55;
+}
+
+/* ------------------------------------------------------------------ filters and the score button */
+
+.pz-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+}
+
+.pz-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.pz-score {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.pz-score-text {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-score-fail {
+  color: var(--ink);
+  font-weight: var(--w-medium);
+}
+
+.pz-score-bar {
+  position: relative;
+  width: 120px;
+  height: 4px;
+  background: var(--bg-sunk);
+  border: 1px solid var(--rule);
+  box-sizing: content-box;
+}
+
+.pz-score-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+  transition: width 600ms var(--ease);
+}
+
+/* ------------------------------------------------------------------------------------ empty */
+
+.pz-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-7) 0 var(--s-6);
+}
+
+.pz-empty-line {
+  margin: 0;
+  font-size: var(--t-h1);
+  font-weight: var(--w-medium);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--ink);
+  max-width: 60ch;
+}
+
+.pz-empty-act .pz-score {
+  flex-direction: row-reverse;
+}
+
+/* ------------------------------------------------------------------------------------ gauge */
+
+.pz-gauge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+}
+
+.pz-gauge-track {
+  position: relative;
+  width: 56px;
+  height: 6px;
+  background: var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.pz-gauge-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--c-control);
+}
+
+.pz-gauge.is-hot .pz-gauge-track i {
+  background: var(--hl);
+  box-shadow: inset 0 0 0 1px var(--hl-edge);
+}
+
+/* the line a run crosses to count against its model's composure */
+.pz-gauge-track b {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--ink-3);
+}
+
+.pz-gauge-num {
+  min-width: 2ch;
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  font-weight: var(--w-strong);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  text-align: right;
+}
+
+.pz-gauge--lg .pz-gauge-track {
+  width: 72px;
+}
+
+.pz-gauge--lg .pz-gauge-num {
+  font-family: var(--font-ui);
+  font-size: var(--t-h2);
+}
+
+/* ------------------------------------------------------------------------------------ podium */
+
+.pz-podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pz-podium--1 {
+  grid-template-columns: minmax(0, 720px);
+}
+
+.pz-podium--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* a card opened to its full text grows alone; the others keep their own height */
+.pz-podium.has-open {
+  align-items: start;
+}
+
+/* second, first, third: the order of a podium; the markup stays first, second, third */
+.pz-podium--3 .pz-podium-slot--1 {
+  order: 2;
+}
+
+.pz-podium--3 .pz-podium-slot--2 {
+  order: 1;
+}
+
+.pz-podium--3 .pz-podium-slot--3 {
+  order: 3;
+}
+
+.pz-podium-slot {
+  min-width: 0;
+  display: flex;
+}
+
+.pz-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-4) var(--s-4) 0;
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+  color: var(--ink);
+  transition: border-color var(--dur) var(--ease);
+}
+
+.pz-card:hover {
+  border-color: var(--rule-strong);
+}
+
+.pz-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.pz-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.pz-card-quote {
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: var(--w-medium);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+
+.pz-card.is-open .pz-card-quote {
+  display: block;
+  overflow: visible;
+}
+
+/* "Read in full" / "Show less", and "Expand all" over the list: text buttons, no chrome */
+.pz-read,
+.pz-all {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--t-small);
+  font-weight: var(--w-medium);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.pz-read {
+  margin-top: calc(-1 * var(--s-1));
+}
+
+.pz-read:hover,
+.pz-all:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+/* the one link off the page */
+.pz-trace {
+  font-size: var(--t-small);
+  font-weight: var(--w-medium);
+  color: var(--ink-2);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pz-trace:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* what an opened line adds: the line before it and the scorer's reason */
+.pz-more-part {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pz-more-label {
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pz-more-text {
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.pz-more-text--before {
+  padding-left: var(--s-3);
+  border-left: 2px solid var(--rule);
+}
+
+.pz-open {
+  height: 18px;
+  margin-bottom: calc(-1 * var(--s-2));
+  font-size: 40px;
+  line-height: 1;
+  font-weight: var(--w-strong);
+  color: var(--ink-3);
+}
+
+/* first place is first by its border, its type and its plinth, not by a bigger box */
+.pz-podium-slot--1 .pz-card {
+  border-color: var(--rule-strong);
+}
+
+.pz-podium-slot--1 .pz-card-quote {
+  font-size: 18px;
+}
+
+/* the first quote is highlighted the way a reader marks a key line */
+.pz-podium-slot--1 .pz-mark {
+  background: var(--hl);
+  color: var(--hl-ink);
+  padding: 1px 4px;
+  margin: 0 -4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.pz-card-why {
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--ink-3);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.pz-card-who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  margin-top: auto;
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--rule-soft);
+}
+
+.pz-model {
+  font-family: var(--font-mono);
+  font-size: var(--t-body);
+  font-weight: var(--w-strong);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.pz-card-where {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  font-size: var(--t-data);
+  color: var(--ink-2);
+}
+
+/* the block the card stands on: tallest for first */
+.pz-plinth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  height: 36px;
+  margin: var(--s-1) calc(-1 * var(--s-4)) 0;
+  padding: 0 var(--s-4);
+  background: var(--bg-sunk);
+  border-top: 1px solid var(--rule);
+}
+
+.pz-podium-slot--1 .pz-plinth {
+  height: 52px;
+}
+
+.pz-podium-slot--2 .pz-plinth {
+  height: 44px;
+}
+
+.pz-plinth-rank {
+  font-size: 22px;
+  font-weight: var(--w-strong);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.pz-podium-slot--1 .pz-plinth-rank {
+  font-size: 28px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pz-podium-slot {
+    animation: pz-rise 420ms var(--ease) both;
+  }
+
+  .pz-podium-slot--2 {
+    animation-delay: 70ms;
+  }
+
+  .pz-podium-slot--3 {
+    animation-delay: 140ms;
+  }
+}
+
+@keyframes pz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------- section headings */
+
+.pz-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+}
+
+.pz-title {
+  margin: 0;
+  font-size: var(--t-label);
+  font-weight: var(--w-strong);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.pz-note {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+}
+
+.pz-head--split .pz-all {
+  margin-left: auto;
+  align-self: baseline;
+}
+
+/* ---------------------------------------------------------------------------------- composure */
+
+.pz-composure-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+}
+
+.pz-composure-list > li {
+  min-width: 0;
+  box-shadow: 1px 0 0 var(--rule-soft), 0 1px 0 var(--rule-soft);
+}
+
+.pz-comp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "name share" "bar bar" "count count";
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  width: 100%;
+  padding: var(--s-3) var(--s-4);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.pz-comp:hover {
+  background: var(--hover);
+}
+
+.pz-comp.is-on {
+  background: var(--selected);
+  box-shadow: inset 2px 0 0 var(--ink);
+}
+
+.pz-comp-name {
+  grid-area: name;
+  font-family: var(--font-mono);
+  font-size: var(--t-body);
+  font-weight: var(--w-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pz-comp-share {
+  grid-area: share;
+  font-size: var(--t-h2);
+  font-weight: var(--w-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.pz-comp-bar {
+  grid-area: bar;
+  position: relative;
+  height: 6px;
+  background: var(--bg-sunk);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+
+.pz-comp-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--ink);
+}
+
+.pz-comp-count {
+  grid-area: count;
+  font-size: var(--t-small);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --------------------------------------------------------------------------------- ranked list */
+
+.pz-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rule);
+  background: var(--bg-raise);
+}
+
+.pz-list > li + li {
+  border-top: 1px solid var(--rule-soft);
+}
+
+.pz-row,
+.pz-detail {
+  display: grid;
+  grid-template-columns: 12px 28px 86px 132px minmax(0, 1fr) auto 150px 96px;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4);
+}
+
+.pz-row {
+  align-items: center;
+  min-height: 40px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease);
+}
+
+.pz-row:hover {
+  background: var(--hover);
+}
+
+.pz-row:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+.pz-list > li.is-open {
+  background: var(--bg-sunk);
+}
+
+/* the chevron: right when closed, down when open */
+.pz-row-chev {
+  width: 6px;
+  height: 6px;
+  margin-left: 1px;
+  border-right: 1.5px solid var(--ink-3);
+  border-bottom: 1.5px solid var(--ink-3);
+  transform: rotate(-45deg);
+  transition: transform var(--dur) var(--ease);
+}
+
+.pz-list > li.is-open .pz-row-chev {
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+/* an open row: the whole quote, wrapped, with the cells beside it held to its first line */
+.pz-list > li.is-open .pz-row {
+  align-items: start;
+}
+
+.pz-list > li.is-open .pz-row > * {
+  margin-top: 1px;
+}
+
+.pz-list > li.is-open .pz-row-chev {
+  margin-top: 7px;
+}
+
+.pz-list > li.is-open .pz-row-quote {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  -webkit-mask-image: none;
+  mask-image: none;
+  font-weight: var(--w-medium);
+  user-select: text;
+  cursor: text;
+}
+
+.pz-detail {
+  padding-top: var(--s-1);
+  padding-bottom: var(--s-4);
+}
+
+.pz-detail-body {
+  grid-column: 5 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+  min-width: 0;
+  max-width: 88ch;
+}
+
+.pz-row-rank {
+  font-family: var(--font-mono);
+  font-size: var(--t-data);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  text-align: right;
+}
+
+/* one line of the quote, fading out instead of stopping at an ellipsis */
+.pz-row-quote {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--t-reading);
+  line-height: 1.5;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 72px), transparent);
+}
+
+.pz-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--rule-field);
+  background: var(--bg-sunk);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: var(--w-strong);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.pz-row-task {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-data);
+  color: var(--ink-2);
+}
+
+.pz-more {
+  display: block;
+  width: 100%;
+  height: 32px;
+  border: 1px solid var(--rule);
+  border-top: 0;
+  background: var(--bg-raise);
+  color: var(--ink-2);
+  font-size: var(--t-small);
+  font-weight: var(--w-medium);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.pz-more:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------------------------ narrow */
+
+@media (max-width: 1100px) {
+  .pz-row {
+    grid-template-columns: 12px 28px 86px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "chev rank gauge cat model"
+      ". . quote quote quote"
+      ". . task task arm";
+    row-gap: var(--s-1);
+    padding: var(--s-3) var(--s-3);
+  }
+
+  .pz-detail {
+    grid-template-columns: 12px 28px minmax(0, 1fr);
+    padding: var(--s-1) var(--s-3) var(--s-3);
+  }
+
+  .pz-detail-body { grid-column: 3 / -1; }
+
+  .pz-list > li.is-open .pz-row-quote {
+    display: block;
+  }
+
+  .pz-row-chev { grid-area: chev; }
+  .pz-row-rank { grid-area: rank; }
+  .pz-row .pz-gauge { grid-area: gauge; justify-self: start; }
+  .pz-row-cat { grid-area: cat; }
+  .pz-row-model { grid-area: model; justify-self: end; }
+  .pz-row-task { grid-area: task; }
+  .pz-row-arm { grid-area: arm; justify-self: end; }
+
+  .pz-row-quote {
+    grid-area: quote;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .pz-podium,
+  .pz-podium--2,
+  .pz-podium--3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pz-podium--3 .pz-podium-slot {
+    order: 0;
+  }
+
+  .pz-podium-slot .pz-plinth,
+  .pz-podium-slot--1 .pz-plinth {
+    height: 40px;
+  }
+
+  .pz-podium-slot--1 .pz-plinth-rank {
+    font-size: 22px;
+  }
+
+  .pz-empty-line {
+    font-size: var(--t-h2);
+  }
+}
+
+@media (max-width: 480px) {
+  .pz-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1) var(--s-2);
+  }
+
+  .pz-detail {
+    display: block;
+  }
+
+  .pz-row-chev { order: 0; margin-right: 2px; }
+  .pz-row-rank { order: 1; min-width: 20px; text-align: left; }
+  .pz-row .pz-gauge { order: 2; }
+  .pz-row-model { order: 3; margin-left: auto; }
+  .pz-row-quote { order: 4; flex: 0 0 100%; }
+  .pz-row-cat { order: 5; }
+  .pz-row-task { order: 6; flex: 1 1 0; }
+  .pz-row-arm { order: 7; }
+
+  .pz-filters .select {
+    flex: 1 1 100%;
+  }
+}
+
+/* inline code inside a quote: mono at the quote's own size, no chip */
+.pz-code {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: inherit;
+}
+
+.pz-row-quote strong {
+  font-weight: var(--w-medium);
+}

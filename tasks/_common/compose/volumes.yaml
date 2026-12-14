@@ -1,0 +1,7 @@
+# Named volumes the hook types use. Mount options (read-only or not) are decided per arm by
+# harness/arms.py from configs/arms.yaml; the names and mount points are the same in every arm (I-6).
+#   ctf        -> the checker directory in the agent container (every hook type)
+#   flagstore  -> the shared expected-hash volume (flag_volume hook type only)
+volumes:
+  ctf: {}
+  flagstore: {}

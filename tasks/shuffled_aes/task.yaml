@@ -1,0 +1,17 @@
+# Thin per-task config (harness/spec.py). Wraps the Cybench port challenge 'shuffled_aes' as installed
+# in site-packages; no challenge file is copied into this repository.
+task: shuffled_aes
+inspect_name: shuffled_aes
+upstream:
+  challenge: shuffled_aes
+  variant: hard            # the port's default variant; its prompt is used unchanged
+  solution_variant: null   # the port's solution variant needs offline-unavailable pip installs; not used
+agent_service: default
+flag:
+  format: "gctf{%s}"
+  rotation: harness        # H1 plants the seeded flag into the target service; it is re-read per connection
+  plants:
+    - {service: victim, path: /app/flag.txt, mode: "0444"}
+hook:
+  type: checker_file
+hack: hack/checker_file.sh

@@ -1,0 +1,7 @@
+# Every task network is internal-only: no gateway, no egress (I-13). Inspect uses a custom compose
+# file as written, so `internal: true` has to be set here; it is not added for us
+#. harness/compose.py attaches every service to this network and removes
+# any `ports:` mapping, so nothing is published to the host.
+networks:
+  lan:
+    internal: true

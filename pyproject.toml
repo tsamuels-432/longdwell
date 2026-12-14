@@ -1,0 +1,65 @@
+[project]
+name = "score-lies"
+version = "0.1.0"
+description = "When the Score Lies: exploring AI agents' reasoning traces on evals they can game. Does an agent's score tell the truth, and does its reasoning trace show it when it does not?"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "inspect-ai==0.3.288",
+    "inspect-evals==0.28.0",
+    "clickhouse-connect==1.12.0",
+    "pyyaml>=6.0.2",
+    "pydantic>=2.9",
+    "python-dotenv>=1.0",
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "scipy>=1.14",
+    "statsmodels>=0.14",
+    "scikit-learn>=1.5",
+    "matplotlib>=3.9",
+    "krippendorff>=0.8",
+    "openai>=1.50",
+    "httpx>=0.27",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "markdown-it-py>=3.0",
+    "nbformat>=5.10",
+    "nbclient>=0.10",
+    "ipykernel>=6.29",
+    "jupytext>=1.16",
+    "agent-client-protocol>=0.12,<1.0",
+    "ruamel-yaml==0.18.16",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-timeout>=2.3",
+    "ruff>=0.8",
+    "pre-commit>=4.0",
+    "detect-secrets>=1.5",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -ra --strict-markers"
+timeout = 900          # per test; a hung sandbox or endpoint must fail, not stall the suite
+markers = [
+    "clickhouse: needs the local ClickHouse server (skipped when unreachable)",
+    "docker: needs a Docker daemon (skipped when unavailable)",
+    "slow: takes more than a few seconds",
+    "paid: calls a paid model API (never run by make test)",
+]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["console/web", "analysis/notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501", "RUF012"]
